@@ -86,7 +86,10 @@
       <img src="assets/img/jva-logo-white.png" alt="Japan's Venture Academy" width="640" height="529">
     </div>
     <p class="eyebrow">Japan's Venture Academy <span>×</span> Shibuya City · 8th Cohort</p>
-    <h1 class="hero__title">Product <span class="grad">Expo</span><span class="dot">.</span></h1>
+    <div class="title-fx" id="title-fx">
+      <h1 class="hero__title">Product <span class="grad">Expo</span><span class="dot">.</span></h1>
+      <canvas class="title-fx__cv" aria-hidden="true"></canvas>
+    </div>
     <ul class="hero__meta" aria-label="Event details">
       <li><a class="hero__chip hero__chip--date" href="schedule.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg><span>Tue, Dec 15, 2026</span></a></li>
       <li><a class="hero__chip" href="schedule.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>18:30–21:00 JST</span></a></li>
@@ -116,89 +119,100 @@
 
 <div class="divider" aria-hidden="true"><i></i><b></b><span class="divider__star"></span><b></b><i></i></div>
 
-<!-- ================= ABOUT: rocket flight past the bootcamp's stations ================= -->
-<section class="about" id="about">
-  <div class="about__track" id="about-track">
+<!-- ================= ABOUT: cockpit + flight past one world per bootcamp fact ================= -->
+<section class="about" id="about" aria-label="About the JVA Startup Bootcamp">
+  <div class="about__track" id="about-track" style="--n:6">
+    <div class="about__bg" aria-hidden="true"><canvas class="space" id="space"></canvas></div>
     <div class="about__sticky">
-      <div class="about__welcome gborder" data-reveal="up">
-        <span class="blob blob--tr" aria-hidden="true"></span>
-        <p class="about__hello">Welcome to</p>
-        <h2 class="about__title">The JVA Startup <span class="red">Bootcamp</span><span class="dot">.</span></h2>
-        <p class="about__text">The bootcamp is Japan's Venture Academy's flagship program: three months where students build a startup from scratch, from the very first idea to a working product.</p>
-        <p class="about__text about__text--dim">The Product Expo is launch night. On December 15, the Fall 2026 cohort takes the stage in Shibuya to show the world what they built.</p>
-        <a class="ghost about__apply" href="https://forms.gle/dP11PFMVkdZBEiECA" target="_blank" rel="noopener noreferrer">Apply for the next cohort</a>
-        <div class="about__progress" aria-hidden="true"><span id="about-progress"></span></div>
+      <div class="term" id="term">
+        <div class="term__bar"><i></i><i></i><i></i><span>jva@bootcamp: ~/cohort-08</span></div>
+        <div class="term__body">
+          <p class="term__cmd" aria-hidden="true"><span class="term__prompt">$</span> <span id="term-typed" data-text="./launch --cohort=08 --from=blank-page"></span><span class="term__caret"></span></p>
+          <p class="about__hello">Welcome to</p>
+          <h2 class="about__title">The JVA Startup <span class="red">Bootcamp</span><span class="dot">.</span></h2>
+          <p class="about__text">Japan's Venture Academy's flagship program: three months where student teams go from a blank page to a live demo, building a real startup with founders, engineers and investors in their corner.</p>
+          <blockquote class="about__mission"><span>Our mission</span>We empower students to build entrepreneurial self-efficacy.</blockquote>
+          <ul class="fuel" aria-label="JVA values: Fail forward, Unbounded, Everyone leads, Lab for innovators">
+            <li><b>F</b>ail forward</li><li><b>U</b>nbounded</li><li><b>E</b>veryone leads</li><li><b>L</b>ab for innovators</li>
+          </ul>
+          <a class="ghost about__apply" href="https://forms.gle/dP11PFMVkdZBEiECA" target="_blank" rel="noopener noreferrer">Apply for the next cohort</a>
+        </div>
       </div>
-
-      <div class="flight" id="flight">
-        <div class="flight__space" aria-hidden="true">
-          <div class="flight__stars" id="flight-stars"></div>
-          <div class="flight__track" id="flight-track">
-            <span class="flight__path"></span>
-            <span class="planet planet--moon" style="--i:0"></span>
-            <span class="planet planet--ring" style="--i:1"></span>
-            <span class="planet planet--station" style="--i:2"><svg viewBox="0 0 120 80" aria-hidden="true"><rect x="2" y="30" width="34" height="20" rx="2" class="pn"/><rect x="84" y="30" width="34" height="20" rx="2" class="pn"/><path d="M36 40h12M72 40h12" class="st"/><rect x="46" y="22" width="28" height="36" rx="8" class="bd"/><circle cx="60" cy="40" r="6" class="wn"/><path d="M60 22v-12M56 10h8" class="st"/></svg></span>
-            <span class="planet planet--red" style="--i:3"></span>
-          </div>
-          <div class="rocket" id="rocket">
-            <span class="rocket__trail"></span>
-            <span class="rocket__glow"></span>
-            <span class="rocket__flame"></span>
-            <svg class="rocket__body" viewBox="0 0 64 150">
-              <defs>
-                <linearGradient id="rk-body" x1="0" x2="1"><stop offset="0" stop-color="#b9b9c4"/><stop offset=".38" stop-color="#ffffff"/><stop offset="1" stop-color="#9d9daa"/></linearGradient>
-                <linearGradient id="rk-red" x1="0" x2="1"><stop offset="0" stop-color="#a3120a"/><stop offset=".42" stop-color="#ff3b2b"/><stop offset="1" stop-color="#8c0b0b"/></linearGradient>
-              </defs>
-              <path d="M18 90 4 118v14l16-12z" fill="url(#rk-red)"/>
-              <path d="M46 90 60 118v14l-16-12z" fill="url(#rk-red)"/>
-              <path d="M32 2c18 20 18 58 16 118H16C14 60 14 22 32 2z" fill="url(#rk-body)"/>
-              <path d="M32 2c10 10 14 22 15 32H17c1-10 5-22 15-32z" fill="url(#rk-red)"/>
-              <circle cx="32" cy="55" r="9" fill="#0b0b1a" stroke="#d6d6de" stroke-width="3"/>
-              <circle cx="29" cy="52" r="3" fill="#e91d1d"/>
-              <text x="32" y="86" text-anchor="middle" font-size="11" font-weight="900" fill="#e91d1d" font-family="Satoshi, system-ui, sans-serif" letter-spacing="1">JVA</text>
-              <path d="M30 98h4v30h-4z" fill="#8c0b0b"/>
-              <path d="M20 120h24l-4 10H24z" fill="#3a3a44"/>
-            </svg>
-          </div>
-        </div>
-        <div class="flight__cards" id="about-cards">
-          <article class="fcard is-active">
-            <span class="fcard__node planet planet--moon" aria-hidden="true"></span>
-            <span class="blob blob--tr" aria-hidden="true"></span>
-            <h3 class="fcard__big">3 Months</h3>
-            <p class="fcard__label">From idea to product</p>
-            <span class="fcard__rule" aria-hidden="true"></span>
-            <p class="fcard__text">Three months of ideation, prototyping and building. Student teams turn a raw idea into a real product, then launch it on stage.</p>
+      <div class="hud" id="hud" aria-live="polite">
+          <article class="hud__card is-active" data-world="globe">
+            <span class="hud__scan" aria-hidden="true"></span>
+            <p class="hud__idx">01 / 06</p>
+            <h3 class="hud__big" data-scramble>3 Months</h3>
+            <p class="hud__sub">From blank page to live demo</p>
+            <ol class="hud__steps">
+              <li><b>Month 1</b><span>Ideation &amp; planning</span><small>Find a real problem, validate the idea, scope the MVP.</small></li>
+              <li><b>Month 2</b><span>Development</span><small>Build with AI, from first prototype to a demo-ready product.</small></li>
+              <li><b>Month 3</b><span>Monetization &amp; pitching</span><small>Lock the business model, polish the pitch, prep for investors.</small></li>
+            </ol>
           </article>
-          <article class="fcard">
-            <span class="fcard__node planet planet--ring" aria-hidden="true"></span>
-            <span class="blob blob--tr" aria-hidden="true"></span>
-            <h3 class="fcard__big">World-class</h3>
-            <p class="fcard__label">Mentors &amp; lecturers</p>
-            <span class="fcard__rule" aria-hidden="true"></span>
-            <p class="fcard__text">Industry leaders, founders, and engineers guiding every team through 3 months of building.</p>
+          <article class="hud__card" data-world="ringed">
+            <span class="hud__scan" aria-hidden="true"></span>
+            <p class="hud__idx">02 / 06</p>
+            <h3 class="hud__big" data-scramble>12 Lectures</h3>
+            <p class="hud__sub">Four tracks, one product</p>
+            <div class="hud__tracks">
+              <div style="--c:#ff4d3a"><b>Discovery &amp; definition</b><small>Problem discovery · Idea validation &amp; market opportunity · Value proposition &amp; solution design</small></div>
+              <div style="--c:#a78bfa"><b>Building &amp; launching</b><small>UX, design &amp; prototyping · Vibe-coding 101 · Building with AI agents</small></div>
+              <div style="--c:#ffffff"><b>Iteration &amp; growth</b><small>User testing &amp; refining · First real users &amp; analytics · Business model &amp; unit economics</small></div>
+              <div style="--c:#ff9466"><b>Pitching &amp; fundraising</b><small>Funding strategies &amp; legal basics · Pitch crafting &amp; storytelling · Product Expo dress rehearsal</small></div>
+            </div>
           </article>
-          <article class="fcard">
-            <span class="fcard__node planet planet--station" aria-hidden="true"><svg viewBox="0 0 120 80" aria-hidden="true"><rect x="2" y="30" width="34" height="20" rx="2" class="pn"/><rect x="84" y="30" width="34" height="20" rx="2" class="pn"/><path d="M36 40h12M72 40h12" class="st"/><rect x="46" y="22" width="28" height="36" rx="8" class="bd"/><circle cx="60" cy="40" r="6" class="wn"/><path d="M60 22v-12M56 10h8" class="st"/></svg></span>
-            <span class="blob blob--tr" aria-hidden="true"></span>
-            <h3 class="fcard__big">Shibuya</h3>
-            <p class="fcard__label">Shibuya Startup Support</p>
-            <span class="fcard__rule" aria-hidden="true"></span>
-            <p class="fcard__text">Our base in the heart of Tokyo's startup scene, built with the support of Shibuya Startup Support.</p>
+          <article class="hud__card" data-world="network">
+            <span class="hud__scan" aria-hidden="true"></span>
+            <p class="hud__idx">03 / 06</p>
+            <h3 class="hud__big" data-scramble>World-class</h3>
+            <p class="hud__sub">Mentors &amp; lecturers</p>
+            <p class="hud__text">Lecturers and mentors from leading companies: seasoned professionals with proven startup and entrepreneurial experience. Every team gets a mentor and weekly calls.</p>
+            <ul class="hud__chips">
+              <li>McKinsey &amp; Company</li><li>Amazon</li><li>AWS</li><li>Deloitte</li><li>PwC</li>
+              <li>Plug and Play</li><li>500 Global</li><li>Adora</li><li>mPOWER</li><li>and more</li>
+            </ul>
           </article>
-          <article class="fcard">
-            <span class="fcard__node planet planet--red" aria-hidden="true"></span>
-            <span class="blob blob--tr" aria-hidden="true"></span>
-            <h3 class="fcard__big">8 Cohorts</h3>
-            <p class="fcard__label">And counting</p>
-            <span class="fcard__rule" aria-hidden="true"></span>
-            <p class="fcard__text">The Fall 2026 cohort is the 8th group of student founders to launch with Japan's Venture Academy.</p>
+          <article class="hud__card" data-world="station">
+            <span class="hud__scan" aria-hidden="true"></span>
+            <p class="hud__idx">04 / 06</p>
+            <h3 class="hud__big" data-scramble>Shibuya</h3>
+            <p class="hud__sub">Shibuya Startup Support</p>
+            <p class="hud__text">Supported by Shibuya Startup Support and the City of Shibuya, the bootcamp is rooted in the heart of Tokyo's startup scene.</p>
+            <img class="hud__logo" src="assets/img/shibuya-startup-support.png" alt="Shibuya Startup Support" width="720" height="378" loading="lazy">
           </article>
-        </div>
+          <article class="hud__card" data-world="galaxy">
+            <span class="hud__scan" aria-hidden="true"></span>
+            <p class="hud__idx">05 / 06</p>
+            <h3 class="hud__big" data-scramble>2026</h3>
+            <p class="hud__sub">JVA in action</p>
+            <p class="hud__text">Beyond the bootcamp, JVA runs the Internship Board (26 partner startups, 50+ students) and builds events with Tokyo's startup ecosystem.</p>
+            <ul class="hud__chips hud__chips--sm">
+              <li>Google for Startups × Supercell × Cerebral Valley</li><li>OpenAI × Cerebral Valley</li>
+              <li>Red Bull Basement × JVA Ideathon</li><li>Publicis × JVA Ideathon</li>
+              <li>LinkedIn Student Career Week</li><li>Takeoff Tokyo</li><li>Wasabi</li><li>Nagareyama L.E.A.D.</li>
+            </ul>
+          </article>
+          <article class="hud__card" data-world="star">
+            <span class="hud__scan" aria-hidden="true"></span>
+            <p class="hud__idx">06 / 06</p>
+            <h3 class="hud__big" data-scramble>8th Cohort</h3>
+            <p class="hud__sub">And counting</p>
+            <dl class="hud__stats">
+              <div><dt>100+</dt><dd>Students</dd></div>
+              <div><dt>75+</dt><dd>Experts</dd></div>
+              <div><dt>7</dt><dd>Cohorts launched</dd></div>
+              <div><dt>700+</dt><dd>Event visitors</dd></div>
+              <div><dt>3</dt><dd>Real companies</dd></div>
+              <div><dt>¥30M+</dt><dd>Raised</dd></div>
+            </dl>
+            <p class="hud__text">The Fall 2026 cohort is the 8th. Watch them launch on December 15.</p>
+          </article>
       </div>
     </div>
   </div>
 </section>
+<div class="sprogress" id="sprogress" aria-hidden="true"><span id="sprogress-fill"></span><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i></div>
 
 <div class="divider" aria-hidden="true"><i></i><b></b><span class="divider__star"></span><b></b><i></i></div>
 
@@ -313,6 +327,6 @@
 <!-- ================= BACK TO TOP ================= -->
 <button class="totop" id="totop" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg></button>
 
-<script src="assets/js/main.js" defer></script>
+<script src="assets/js/main.js" defer></script><script src="assets/js/fx.js" defer></script>
 </body>
 </html>

@@ -12,6 +12,7 @@ venue.html            venue details, map, add-to-calendar
 teams.html            cohort teams + startup booth
 assets/css/style.css  JVA brand tokens, layout, animations
 assets/js/main.js     behaviour + editable content (schedule, speakers, mentors, FAQ)
+assets/js/fx.js       home only: hero title code sweep + About flight scene
 assets/img/           JVA logo, Shibuya City / Shibuya Startup Support logos, favicons
 ```
 
@@ -28,7 +29,7 @@ Most event data lives at the top of `assets/js/main.js`:
 | FAQ (two columns) | `FAQ` |
 
 Text lives in the HTML files:
-- Hero and bootcamp story: `index.html`. Each planet card in the rocket section is an `<article class="fcard">`.
+- Hero and bootcamp story: `index.html`. Each station in the About section is an `<article class="hud__card" data-world="...">`. `data-world` picks the 3D world drawn behind it: `globe`, `ringed`, `network`, `station`, `galaxy` or `star`.
 - Page intros: the sub-pages.
 
 The navigation, the footer and the Register link (`https://luma.com/rqb2cl1r?tk=0NfTob`) are repeated in all four HTML files. If you change one, change all four.
