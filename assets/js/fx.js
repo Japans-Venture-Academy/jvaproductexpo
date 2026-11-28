@@ -38,6 +38,8 @@
     const wrap = $("#title-fx");
     if (!wrap || reduce) return;
     const title = $(".hero__title", wrap), cv = $(".title-fx__cv", wrap), ctx = cv.getContext("2d");
+    wrap.style.position = "relative";
+    Object.assign(cv.style, { position: "absolute", pointerEvents: "none", zIndex: 2 });
     let running = false, lastRun = 0, heroOn = true;
 
     // rasterise the title once per run and sample it into a grid of cells
@@ -86,7 +88,7 @@
       const ch = Array.from({ length: N }, (_, i) => pick(kind[i] ? GLYPHS : RAIN));
       const hot = new Uint8Array(N), rain = new Uint8Array(N);
       const K = (r, c) => (r >= 0 && c >= 0 && r < rows && c < cols ? kind[r * cols + c] : 0);
-      const band = Math.max(W * .32, cell * 12), dur = 1700, t0 = performance.now();
+      const band = Math.max(W * .3, cell * 12), dur = 3000, t0 = performance.now();
       const mono = `700 ${Math.round(cell * .92)}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
       let lastSwap = 0;
       title.classList.add("is-fx");
@@ -94,9 +96,9 @@
       const frame = now => {
         const t = clamp((now - t0) / dur, 0, 1), e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
         const head = -cell * 2 + (W + band + cell * 4) * e, tail = head - band;
-        title.style.setProperty("--fx-a", `${(tail - pad).toFixed(1)}px`);
-        title.style.setProperty("--fx-b", `${(head - pad).toFixed(1)}px`);
-        if (now - lastSwap > 55) {
+        const a = `${(tail - pad).toFixed(1)}px`, b = `${(head - pad).toFixed(1)}px`;
+        title.style.webkitMaskImage = title.style.maskImage = `linear-gradient(90deg, #000 ${a}, transparent ${a}, transparent ${b}, #000 ${b})`;
+        if (now - lastSwap > 70) {
           lastSwap = now;
           for (let i = 0; i < N; i++) {
             if (Math.random() < .3) ch[i] = pick(kind[i] ? GLYPHS : RAIN);
@@ -136,7 +138,7 @@
         ctx.fillStyle = "#fff"; ctx.fillRect(head, cell * .5, 2, H - cell);
 
         if (t < 1) requestAnimationFrame(frame);
-        else { ctx.clearRect(0, 0, W, H); title.classList.remove("is-fx"); running = false; }
+        else { ctx.clearRect(0, 0, W, H); title.style.webkitMaskImage = title.style.maskImage = ""; title.classList.remove("is-fx"); running = false; }
       };
       requestAnimationFrame(frame);
     };
