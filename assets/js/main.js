@@ -4,8 +4,7 @@
 
   /* ===================== EDIT ME ===================== */
   const CONFIG = {
-    lumaEventId: "evt-78tbc6TWugMiJ98",                        // Luma > Manage event > More > Embed event
-    lumaUrl: "https://luma.com/event/evt-78tbc6TWugMiJ98",
+    lumaUrl: "https://luma.com/rqb2cl1r?tk=0NfTob",            // the Register buttons in the HTML link here too
     eventDate: "2026-12-15",                                    // all times below are JST (+09:00)
     eventStart: "2026-12-15T18:30:00+09:00",
     eventEnd: "2026-12-15T21:00:00+09:00",
@@ -46,7 +45,7 @@
   const FAQ = [
     { group: "General", items: [
       ["Who can attend?", "Students curious about building products, startup enthusiasts, founders, investors, and anyone who wants to see the next generation of entrepreneurs."],
-      ["Do I need to register?", "Yes. Please register through the Luma form on this page so we can plan for the right number of guests."],
+      ["Do I need to register?", "Yes. Hit Register at the top of the page to sign up on Luma, so we can plan for the right number of guests."],
       ["What language is the event in?", "The event is hosted in English."]
     ]},
     { group: "On the day", items: [
@@ -73,17 +72,22 @@
   /* ---------- preloader ---------- */
   const preloader = $("#preloader");
   const t0 = performance.now();
+  const ready = () => {
+    document.body.classList.add("is-ready");
+    $$("[data-reveal-manual]").forEach(el => el.classList.add("is-in"));
+  };
   const hidePreloader = () => {
-    if (!preloader || preloader.classList.contains("is-done")) return;
+    if (!preloader) { ready(); return; }
+    if (preloader.classList.contains("is-done")) return;
     const wait = Math.max(0, (reduceMotion ? 0 : 900) - (performance.now() - t0));
     setTimeout(() => {
       preloader.classList.add("is-done");
-      document.body.classList.add("is-ready");
-      $$("[data-reveal-manual]").forEach(el => el.classList.add("is-in"));
+      ready();
     }, wait);
   };
-  if (document.readyState === "complete") hidePreloader(); else addEventListener("load", hidePreloader);
-  setTimeout(hidePreloader, 3000);
+  if (!preloader) ready();
+  else if (document.readyState === "complete") hidePreloader();
+  else { addEventListener("load", hidePreloader); setTimeout(hidePreloader, 2500); }
 
   /* ---------- contact emails ---------- */
   const faqMail = $("#faq-mail");
@@ -108,33 +112,118 @@
   desktop.addEventListener("change", e => { if (e.matches) setMenu(false); });
 
   /* ---------- scroll-spy ---------- */
-  const spyIds = ["about", "schedule", "venue", "speakers", "startups", "apply", "faq"];
-  const navLinks = $$(".nav__links a, .nav__mobile li a");
-  const spySections = spyIds.map(id => document.getElementById(id)).filter(Boolean);
+  const spyIds = ["about", "sponsors", "faq"];
+  const navLinks = $$(".nav__links a, .nav__mobile li a").filter(a => a.getAttribute("href").startsWith("#"));
+  const spySections = document.body.classList.contains("is-home") ? spyIds.map(id => document.getElementById(id)).filter(Boolean) : [];
   const setActive = id => navLinks.forEach(a => {
     const on = a.getAttribute("href") === `#${id}`;
     a.classList.toggle("is-active", on);
     if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
   });
   const spy = () => {
+    if (!spySections.length) return;
     const line = innerHeight * .35;
     let current = null;
     for (const s of spySections) { const r = s.getBoundingClientRect(); if (r.top <= line && r.bottom > line) current = s.id; }
     setActive(current);
   };
 
+  /* ---------- backdrop: animated red mesh-gradient swirl (WebGL2) ---------- */
+  const BG = {
+    colors: ["#000000", "#1a0500", "#e91d1d", "#000000", "#3a0a05"],   // blobs blended by inverse distance
+    speed: .25, distortion: .8, swirl: .6,
+    resolution: .35,                                                     // render small and let CSS scale it; the gradient is soft
+    fps: 30
+  };
+  (function initBackdrop() {
+    const canvas = $("#bg-gl");
+    const gl = canvas && canvas.getContext("webgl2", { antialias: false, alpha: false, depth: false, powerPreference: "low-power" });
+    if (!gl) return;
+    const VS = `#version 300 es
+in vec2 a_pos;
+void main() { gl_Position = vec4(a_pos, 0., 1.); }`;
+    const FS = `#version 300 es
+precision highp float;
+uniform vec2 u_res;
+uniform float u_time;
+uniform vec3 u_colors[${BG.colors.length}];
+uniform float u_distortion;
+uniform float u_swirl;
+out vec4 fragColor;
+vec2 rot(vec2 p, float a) { return mat2(cos(a), sin(a), -sin(a), cos(a)) * p; }
+vec2 blob(int i, float t) {
+  float a = float(i) * .37;
+  float b = .6 + fract(float(i) / 3.) * .9;
+  float c = .8 + fract(float(i + 1) / 4.);
+  return .5 + .5 * vec2(sin(t * b + a), cos(t * c + a * 1.5));
+}
+void main() {
+  vec2 uv = (gl_FragCoord.xy - .5 * u_res) / min(u_res.x, u_res.y) + .5;
+  float t = .5 * (u_time + 41.5);
+  float radius = smoothstep(0., 1., length(uv - .5));
+  float center = 1. - radius;
+  for (float i = 1.; i <= 2.; i++) {
+    uv.x += u_distortion * center / i * sin(t + i * .4 * smoothstep(0., 1., uv.y)) * cos(.2 * t + i * 2.4 * smoothstep(0., 1., uv.y));
+    uv.y += u_distortion * center / i * cos(t + i * 2. * smoothstep(0., 1., uv.x));
+  }
+  vec2 p = rot(uv - .5, -3. * u_swirl * radius) + .5;
+  vec3 col = vec3(0.);
+  float total = 0.;
+  for (int i = 0; i < ${BG.colors.length}; i++) {
+    float w = 1. / (pow(length(p - blob(i, t)), 3.5) + 1e-3);
+    col += u_colors[i] * w;
+    total += w;
+  }
+  fragColor = vec4(col / max(total, 1e-4), 1.);
+}`;
+    const compile = (type, src) => { const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh); return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null; };
+    const vs = compile(gl.VERTEX_SHADER, VS), fs = compile(gl.FRAGMENT_SHADER, FS);
+    if (!vs || !fs) return;
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+    gl.useProgram(prog);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);   // one full-screen triangle
+    const loc = gl.getAttribLocation(prog, "a_pos");
+    gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const u = n => gl.getUniformLocation(prog, n);
+    const rgb = hex => [1, 3, 5].map(k => parseInt(hex.slice(k, k + 2), 16) / 255);
+    gl.uniform3fv(u("u_colors"), new Float32Array(BG.colors.flatMap(rgb)));
+    gl.uniform1f(u("u_distortion"), BG.distortion);
+    gl.uniform1f(u("u_swirl"), BG.swirl);
+    const uRes = u("u_res"), uTime = u("u_time");
+    const size = () => {
+      const w = Math.max(1, Math.round(innerWidth * BG.resolution)), h = Math.max(1, Math.round(innerHeight * BG.resolution));
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); gl.uniform2f(uRes, w, h); }
+    };
+    let last = performance.now(), time = 0, first = true;
+    const frame = 1000 / BG.fps - 2;
+    const draw = now => {
+      if (!reduceMotion) requestAnimationFrame(draw);
+      if (!first && now - last < frame) return;             // cap the frame rate; the motion is slow anyway
+      time += Math.min(.1, Math.max(0, now - last) / 1000) * BG.speed; last = now; first = false;
+      size(); gl.uniform1f(uTime, time); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+    addEventListener("resize", () => { size(); if (reduceMotion) draw(performance.now()); });
+    draw(performance.now());
+    canvas.classList.add("is-on");
+  })();
+
   /* ---------- scroll-driven bits (one rAF loop) ---------- */
-  const ribbon = $(".backdrop__ribbon"), hint = $(".scroll-hint"), totop = $("#totop");
+  const bgDim = $("#bg-dim"), hint = $(".scroll-hint"), totop = $("#totop");
   let ticking = false;
   const onScroll = () => {
     if (ticking) return; ticking = true;
     requestAnimationFrame(() => {
       ticking = false;
-      const y = scrollY, max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+      const y = scrollY;
       nav.classList.toggle("is-scrolled", y > 24);
       if (hint) hint.classList.toggle("is-hidden", y > 40);
       totop.classList.toggle("is-visible", y > innerHeight * .8);
-      if (ribbon && !reduceMotion) ribbon.style.setProperty("--sp", (y / max).toFixed(4));
+      // full-strength swirl behind the hero, calmer behind content so text stays readable
+      if (bgDim) bgDim.style.opacity = Math.min(.55, Math.max(0, (y - innerHeight * .25) / innerHeight) * .7).toFixed(3);
       spy();
       story();
     });
@@ -146,7 +235,7 @@
   /* ---------- reveal on scroll ---------- */
   const revealObs = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
     entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("is-in"); revealObs.unobserve(e.target); } });
-  }, { threshold: .12, rootMargin: "0px 0px -6% 0px" }) : null;
+  }, { threshold: 0, rootMargin: "0px 0px 8% 0px" }) : null;
   const reveal = el => revealObs ? revealObs.observe(el) : el.classList.add("is-in");
 
   /* ---------- hero: rotating word ---------- */
@@ -188,26 +277,50 @@
   };
   if (cd) tick();
 
-  /* ---------- about: sticky story ---------- */
-  const track = $("#about-track"), cards = $$("#about-cards .fcard"), bar = $("#about-progress");
-  if (track) track.style.setProperty("--n", cards.length);
-  let storyMode = null, lastIdx = -1;
+  /* ---------- about: rocket flight past one planet per bootcamp fact ---------- */
+  const track = $("#about-track"), flight = $("#flight"), cards = $$("#about-cards .fcard"), bar = $("#about-progress");
+  const fTrack = $("#flight-track"), stars = $("#flight-stars"), rocket = $("#rocket");
+  const planets = fTrack ? $$(".planet", fTrack) : [];
+  const n = cards.length;
+  if (track) { track.style.setProperty("--n", n); flight.style.setProperty("--n", n); }
+  let storyMode = null, lastIdx = -1, lastP = -1, boostT = null;
+  const boost = () => {
+    if (!rocket) return;
+    rocket.classList.add("is-boost");
+    clearTimeout(boostT); boostT = setTimeout(() => rocket.classList.remove("is-boost"), 260);
+  };
   function story() {
-    if (!track || !cards.length) return;
+    if (!track || !n) return;
     const isDesk = desktop.matches;
     if (isDesk !== storyMode) {
-      storyMode = isDesk; lastIdx = -1;
+      storyMode = isDesk; lastIdx = -1; lastP = -1;
       cards.forEach(c => c.classList.remove("is-active", "is-past", "is-in"));
-      if (!isDesk) cards.forEach((c, k) => { c.style.setProperty("--d", `${(k % 2) * .12}s`); reveal(c); });
+      if (!isDesk) cards.forEach(c => reveal(c));
+      fTrack.style.transform = "";
     }
-    if (!isDesk) return;
-    const r = track.getBoundingClientRect();
-    const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
-    const idx = Math.min(cards.length - 1, Math.floor(p * cards.length));
-    if (bar) bar.style.width = `${(p * 100).toFixed(1)}%`;
-    if (idx === lastIdx) return;
-    lastIdx = idx;
-    cards.forEach((c, k) => { c.classList.toggle("is-active", k === idx); c.classList.toggle("is-past", k < idx); });
+    if (isDesk) {
+      const gap = flight.clientHeight * .72;
+      flight.style.setProperty("--gap", `${gap.toFixed(1)}px`);
+      const r = track.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
+      if (Math.abs(p - lastP) > .0005) { if (lastP >= 0 && p > 0 && p < 1) boost(); lastP = p; }
+      const c = Math.min(n - 1, Math.max(0, p * n - .5));   // continuous station index, centred in each slice
+      fTrack.style.transform = `translate3d(0, ${(c * gap).toFixed(1)}px, 0)`;
+      stars.style.transform = `translate3d(0, ${(p * 420).toFixed(1)}px, 0)`;
+      if (bar) bar.style.width = `${(p * 100).toFixed(1)}%`;
+      const idx = Math.min(n - 1, Math.floor(p * n));
+      if (idx === lastIdx) return;
+      lastIdx = idx;
+      cards.forEach((el, k) => { el.classList.toggle("is-active", k === idx); el.classList.toggle("is-past", k < idx); });
+      planets.forEach((el, k) => el.classList.toggle("is-near", k === idx));
+    } else if (rocket) {
+      // mobile: the rocket rides down the rail beside the cards
+      const r = flight.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (innerHeight * .55 - r.top) / Math.max(1, r.height)));
+      if (Math.abs(p - lastP) > .001 && lastP >= 0 && p > 0 && p < 1) boost();
+      lastP = p;
+      flight.style.setProperty("--ry", `${(p * Math.max(0, r.height - rocket.offsetHeight)).toFixed(1)}px`);
+    }
   }
   desktop.addEventListener("change", onScroll);
 
@@ -328,17 +441,6 @@
   if (mq1) mq1.innerHTML = row([1, 2, 3, 4, 5, 6], true);
   if (mq2) mq2.innerHTML = row([4, 6, 2, 5, 1, 3], false);
 
-  /* ---------- Luma embed ---------- */
-  const luma = $("#luma");
-  if (luma) {
-    if (CONFIG.lumaEventId) {
-      luma.innerHTML = `<iframe src="https://luma.com/embed/event/${encodeURIComponent(CONFIG.lumaEventId)}/simple" title="Register on Luma" allowfullscreen loading="lazy"></iframe>`;
-    } else {
-      luma.classList.add("is-empty");
-      luma.innerHTML = `<p>Set <code>lumaEventId</code> in assets/js/main.js to embed the registration form.</p>`;
-    }
-  }
-
   /* ---------- FAQ ---------- */
   const faqList = $("#faq-list");
   if (faqList) {
@@ -387,6 +489,12 @@
     $$("a", menu).forEach(a => a.addEventListener("click", () => setCal(false)));
     document.addEventListener("click", e => { if (!menu.hidden && !menu.contains(e.target)) setCal(false); });
     addEventListener("keydown", e => { if (e.key === "Escape" && !menu.hidden) { setCal(false); calBtn.focus(); } });
+  }
+
+  /* ---------- animated panel borders only run while visible ---------- */
+  if ("IntersectionObserver" in window) {
+    const live = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("is-live", e.isIntersecting)));
+    $$(".gborder").forEach(el => live.observe(el));
   }
 
   /* ---------- go ---------- */
