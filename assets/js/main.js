@@ -123,18 +123,99 @@
     setActive(current);
   };
 
+  /* ---------- backdrop: animated red mesh-gradient swirl (WebGL2) ---------- */
+  const BG = {
+    colors: ["#000000", "#1a0500", "#e91d1d", "#000000", "#3a0a05"],   // blobs blended by inverse distance
+    speed: .25, distortion: .8, swirl: .6,
+    resolution: .5                                                       // render at half size; the gradient is soft
+  };
+  (function initBackdrop() {
+    const canvas = $("#bg-gl");
+    const gl = canvas && canvas.getContext("webgl2", { antialias: false, alpha: false, depth: false, powerPreference: "low-power" });
+    if (!gl) return;
+    const VS = `#version 300 es
+in vec2 a_pos;
+void main() { gl_Position = vec4(a_pos, 0., 1.); }`;
+    const FS = `#version 300 es
+precision highp float;
+uniform vec2 u_res;
+uniform float u_time;
+uniform vec3 u_colors[${BG.colors.length}];
+uniform float u_distortion;
+uniform float u_swirl;
+out vec4 fragColor;
+vec2 rot(vec2 p, float a) { return mat2(cos(a), sin(a), -sin(a), cos(a)) * p; }
+vec2 blob(int i, float t) {
+  float a = float(i) * .37;
+  float b = .6 + fract(float(i) / 3.) * .9;
+  float c = .8 + fract(float(i + 1) / 4.);
+  return .5 + .5 * vec2(sin(t * b + a), cos(t * c + a * 1.5));
+}
+void main() {
+  vec2 uv = (gl_FragCoord.xy - .5 * u_res) / min(u_res.x, u_res.y) + .5;
+  float t = .5 * (u_time + 41.5);
+  float radius = smoothstep(0., 1., length(uv - .5));
+  float center = 1. - radius;
+  for (float i = 1.; i <= 2.; i++) {
+    uv.x += u_distortion * center / i * sin(t + i * .4 * smoothstep(0., 1., uv.y)) * cos(.2 * t + i * 2.4 * smoothstep(0., 1., uv.y));
+    uv.y += u_distortion * center / i * cos(t + i * 2. * smoothstep(0., 1., uv.x));
+  }
+  vec2 p = rot(uv - .5, -3. * u_swirl * radius) + .5;
+  vec3 col = vec3(0.);
+  float total = 0.;
+  for (int i = 0; i < ${BG.colors.length}; i++) {
+    float w = 1. / (pow(length(p - blob(i, t)), 3.5) + 1e-3);
+    col += u_colors[i] * w;
+    total += w;
+  }
+  fragColor = vec4(col / max(total, 1e-4), 1.);
+}`;
+    const compile = (type, src) => { const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh); return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null; };
+    const vs = compile(gl.VERTEX_SHADER, VS), fs = compile(gl.FRAGMENT_SHADER, FS);
+    if (!vs || !fs) return;
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+    gl.useProgram(prog);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);   // one full-screen triangle
+    const loc = gl.getAttribLocation(prog, "a_pos");
+    gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const u = n => gl.getUniformLocation(prog, n);
+    const rgb = hex => [1, 3, 5].map(k => parseInt(hex.slice(k, k + 2), 16) / 255);
+    gl.uniform3fv(u("u_colors"), new Float32Array(BG.colors.flatMap(rgb)));
+    gl.uniform1f(u("u_distortion"), BG.distortion);
+    gl.uniform1f(u("u_swirl"), BG.swirl);
+    const uRes = u("u_res"), uTime = u("u_time");
+    const size = () => {
+      const w = Math.max(1, Math.round(innerWidth * BG.resolution)), h = Math.max(1, Math.round(innerHeight * BG.resolution));
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); gl.uniform2f(uRes, w, h); }
+    };
+    let last = performance.now(), time = 0;
+    const draw = now => {
+      time += Math.min(.1, (now - last) / 1000) * BG.speed; last = now;
+      size(); gl.uniform1f(uTime, time); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (!reduceMotion) requestAnimationFrame(draw);
+    };
+    addEventListener("resize", () => { size(); if (reduceMotion) draw(performance.now()); });
+    draw(performance.now());
+    canvas.classList.add("is-on");
+  })();
+
   /* ---------- scroll-driven bits (one rAF loop) ---------- */
-  const ribbon = $(".backdrop__ribbon"), hint = $(".scroll-hint"), totop = $("#totop");
+  const bgDim = $("#bg-dim"), hint = $(".scroll-hint"), totop = $("#totop");
   let ticking = false;
   const onScroll = () => {
     if (ticking) return; ticking = true;
     requestAnimationFrame(() => {
       ticking = false;
-      const y = scrollY, max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+      const y = scrollY;
       nav.classList.toggle("is-scrolled", y > 24);
       if (hint) hint.classList.toggle("is-hidden", y > 40);
       totop.classList.toggle("is-visible", y > innerHeight * .8);
-      if (ribbon && !reduceMotion) ribbon.style.setProperty("--sp", (y / max).toFixed(4));
+      // full-strength swirl behind the hero, calmer behind content so text stays readable
+      if (bgDim) bgDim.style.opacity = Math.min(.55, Math.max(0, (y - innerHeight * .25) / innerHeight) * .7).toFixed(3);
       spy();
       story();
     });
