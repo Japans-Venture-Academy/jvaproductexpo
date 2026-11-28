@@ -360,9 +360,6 @@ html.menu-open { overflow: hidden; }
 .sprogress span { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; transform: scaleX(var(--p, 0)); transform-origin: left; background: linear-gradient(90deg, #ff7a4a, #ff1a1a); box-shadow: 0 0 12px rgba(255, 40, 30, .8); }
 .sprogress i { position: absolute; top: -3px; left: calc(var(--i) / var(--n, 6) * 100%); width: 2px; height: 9px; margin-left: -1px; background: rgba(255, 255, 255, .35); }
 
-/* ---------- hero title: code-sweep overlay ---------- */
-.title-fx { position: relative; }
-.title-fx__cv { position: absolute; pointer-events: none; z-index: 2; }
 /* =========================================================
    SCHEDULE
    ========================================================= */
