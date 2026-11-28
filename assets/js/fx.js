@@ -1,7 +1,6 @@
-/* JVA Startup Product Expo 2026: home-page effects
-   1. hero title code sweep (runs on load, then every so often)
-   2. about "flight": canvas scene of point-cloud worlds, a rocket in orbit,
-      warp stars between stations, holo cards and a bottom progress bar */
+/* JVA Startup Product Expo 2026: home-page About "flight"
+   canvas scene of point-cloud worlds, a rocket in orbit, warp stars
+   between stations, holo cards and a bottom progress bar */
 (() => {
   "use strict";
 
@@ -10,10 +9,8 @@
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const desktop = matchMedia("(min-width: 1024px)");
   const GLYPHS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ#$%&@*+=?!<>{}[]/";
-  const RAIN = "01アイウエオカキクケコサシスセソタチツテト<>/#$%&*+=JVA";
   const pick = s => s[(Math.random() * s.length) | 0];
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-  const whenReady = fn => { const go = () => (document.body.classList.contains("is-ready") ? fn() : setTimeout(go, 120)); go(); };
 
   /* text decrypt: random glyphs settle into the real text from left to right */
   const scramble = (el, dur = 650) => {
@@ -32,124 +29,7 @@
   };
 
   /* =====================================================================
-     1. HERO TITLE: a band of live code sweeps across "Product Expo."
-     ===================================================================== */
-  (function titleSweep() {
-    const wrap = $("#title-fx");
-    if (!wrap || reduce) return;
-    const title = $(".hero__title", wrap), cv = $(".title-fx__cv", wrap), ctx = cv.getContext("2d");
-    wrap.style.position = "relative";
-    Object.assign(cv.style, { position: "absolute", pointerEvents: "none", zIndex: 2 });
-    let running = false, lastRun = 0, heroOn = true;
-
-    // rasterise the title once per run and sample it into a grid of cells
-    const measure = () => {
-      const tr = title.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
-      const cs = getComputedStyle(title), fs = parseFloat(cs.fontSize);
-      const pad = Math.round(fs * .3), W = Math.ceil(tr.width + pad * 2), H = Math.ceil(tr.height + pad * 2);
-      const off = document.createElement("canvas");
-      off.width = W; off.height = H;
-      const m = off.getContext("2d", { willReadFrequently: true });
-      m.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
-      const range = document.createRange(), walk = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
-      for (let node; (node = walk.nextNode());) {
-        m.fillStyle = node.parentElement.closest(".grad, .dot") ? "#0f0" : "#f00";
-        for (let i = 0; i < node.length; i++) {
-          const ch = node.data[i];
-          if (!ch.trim()) continue;
-          range.setStart(node, i); range.setEnd(node, i + 1);
-          const r = range.getBoundingClientRect();
-          if (!r.width) continue;
-          const mt = m.measureText(ch), asc = mt.fontBoundingBoxAscent || fs * .8, desc = mt.fontBoundingBoxDescent || fs * .2;
-          m.fillText(ch, r.left - tr.left + pad, r.top - tr.top + pad + (r.height - asc - desc) / 2 + asc);
-        }
-      }
-      const cell = Math.max(7, Math.round(fs / 10)), cols = Math.ceil(W / cell), rows = Math.ceil(H / cell);
-      const px = m.getImageData(0, 0, W, H).data, kind = new Uint8Array(cols * rows);
-      const at = (x, y) => { const i = ((Math.min(H - 1, y | 0)) * W + Math.min(W - 1, x | 0)) * 4; return px[i] > 120 ? 1 : px[i + 1] > 120 ? 2 : 0; };
-      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-        const x = c * cell, y = r * cell, q = cell / 4;
-        let a = 0, b = 0;
-        for (const v of [at(x + q, y + q), at(x + 3 * q, y + q), at(x + q, y + 3 * q), at(x + 3 * q, y + 3 * q), at(x + 2 * q, y + 2 * q)]) { if (v === 1) a++; else if (v === 2) b++; }
-        if (a + b >= 2) kind[r * cols + c] = a >= b ? 1 : 2;
-      }
-      return { tr, wr, pad, W, H, cell, cols, rows, kind };
-    };
-
-    const run = () => {
-      if (running || document.hidden || !heroOn) return;
-      running = true; lastRun = performance.now();
-      const g = measure(), { W, H, pad, cell, cols, rows, kind } = g, N = cols * rows;
-      const dpr = Math.min(devicePixelRatio || 1, 2);
-      cv.width = Math.ceil(W * dpr); cv.height = Math.ceil(H * dpr);
-      Object.assign(cv.style, { width: `${W}px`, height: `${H}px`, left: `${g.tr.left - g.wr.left - pad}px`, top: `${g.tr.top - g.wr.top - pad}px` });
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      const ch = Array.from({ length: N }, (_, i) => pick(kind[i] ? GLYPHS : RAIN));
-      const hot = new Uint8Array(N), rain = new Uint8Array(N);
-      const K = (r, c) => (r >= 0 && c >= 0 && r < rows && c < cols ? kind[r * cols + c] : 0);
-      const band = Math.max(W * .3, cell * 12), dur = 3000, t0 = performance.now();
-      const mono = `700 ${Math.round(cell * .92)}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
-      let lastSwap = 0;
-      title.classList.add("is-fx");
-
-      const frame = now => {
-        const t = clamp((now - t0) / dur, 0, 1), e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
-        const head = -cell * 2 + (W + band + cell * 4) * e, tail = head - band;
-        const a = `${(tail - pad).toFixed(1)}px`, b = `${(head - pad).toFixed(1)}px`;
-        title.style.webkitMaskImage = title.style.maskImage = `linear-gradient(90deg, #000 ${a}, transparent ${a}, transparent ${b}, #000 ${b})`;
-        if (now - lastSwap > 70) {
-          lastSwap = now;
-          for (let i = 0; i < N; i++) {
-            if (Math.random() < .3) ch[i] = pick(kind[i] ? GLYPHS : RAIN);
-            hot[i] = kind[i] && Math.random() < .05 ? 1 : 0;
-            rain[i] = !kind[i] && Math.random() < .07 ? 1 : 0;
-          }
-        }
-        ctx.clearRect(0, 0, W, H);
-        ctx.font = mono; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        const c0 = Math.max(0, Math.floor(tail / cell)), c1 = Math.min(cols - 1, Math.floor(head / cell));
-        // back layer: 3D extrusion behind the letters + falling code
-        for (let c = c0; c <= c1; c++) for (let r = 0; r < rows; r++) {
-          const i = r * cols + c;
-          if (kind[i]) continue;
-          const x = c * cell + cell / 2, y = r * cell + cell / 2;
-          if (K(r - 1, c - 1)) { ctx.fillStyle = "rgba(233,29,29,.75)"; ctx.fillText(":", x, y); }
-          else if (K(r - 2, c - 2)) { ctx.fillStyle = "rgba(150,16,24,.65)"; ctx.fillText(".", x, y); }
-          else if (rain[i]) { ctx.fillStyle = "rgba(255,110,90,.4)"; ctx.fillText(ch[i], x, y); }
-        }
-        // letter cells
-        for (let c = c0; c <= c1; c++) for (let r = 0; r < rows; r++) {
-          const i = r * cols + c, k = kind[i];
-          if (!k) continue;
-          const x = c * cell, y = r * cell, edge = !K(r - 1, c) || !K(r, c - 1);
-          let bg, fg;
-          if (head - x < cell * 1.6) { bg = "#ffffff"; fg = "#ff1a1a"; }
-          else if (hot[i]) { bg = k === 1 ? "#ff1a1a" : "#ffffff"; fg = k === 1 ? "#ffffff" : "#e91d1d"; }
-          else if (k === 1) { bg = edge ? "#ffffff" : "#efe8e9"; fg = edge ? "#e91d1d" : "#3a0b0b"; }
-          else { bg = edge ? "#ff9a80" : "#ff4632"; fg = edge ? "#8a0d0d" : "#4a0606"; }
-          ctx.fillStyle = bg; ctx.fillRect(x + .5, y + .5, cell - 1, cell - 1);
-          ctx.fillStyle = fg; ctx.fillText(ch[i], x + cell / 2, y + cell / 2 + .5);
-        }
-        // scan head
-        const gr = ctx.createLinearGradient(head - cell * 4, 0, head, 0);
-        gr.addColorStop(0, "rgba(255,40,30,0)"); gr.addColorStop(1, "rgba(255,90,70,.5)");
-        ctx.fillStyle = gr; ctx.fillRect(head - cell * 4, cell, cell * 4, H - cell * 2);
-
-        if (t < 1) requestAnimationFrame(frame);
-        else { ctx.clearRect(0, 0, W, H); title.style.webkitMaskImage = title.style.maskImage = ""; title.classList.remove("is-fx"); running = false; }
-      };
-      requestAnimationFrame(frame);
-    };
-
-    if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { heroOn = e.isIntersecting; }).observe(title);
-    const later = () => setTimeout(() => { run(); later(); }, 13000 + Math.random() * 7000);
-    whenReady(() => (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => { run(); later(); }, 650)));
-    wrap.addEventListener("pointerenter", () => { if (performance.now() - lastRun > 5000) run(); });
-  })();
-
-  /* =====================================================================
-     2. ABOUT FLIGHT
+     ABOUT FLIGHT
      ===================================================================== */
   (function flight() {
     const track = $("#about-track"), canvas = $("#space");

@@ -12,7 +12,7 @@ venue.html            venue details, map, add-to-calendar
 teams.html            cohort teams + startup booth
 assets/css/style.css  JVA brand tokens, layout, animations
 assets/js/main.js     behaviour + editable content (schedule, speakers, mentors, FAQ)
-assets/js/fx.js       home only: hero title code sweep + About flight scene
+assets/js/fx.js       home only: About flight scene
 assets/img/           JVA logo, Shibuya City / Shibuya Startup Support logos, favicons
 ```
 
