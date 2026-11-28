@@ -135,7 +135,6 @@
         const gr = ctx.createLinearGradient(head - cell * 4, 0, head, 0);
         gr.addColorStop(0, "rgba(255,40,30,0)"); gr.addColorStop(1, "rgba(255,90,70,.5)");
         ctx.fillStyle = gr; ctx.fillRect(head - cell * 4, cell, cell * 4, H - cell * 2);
-        ctx.fillStyle = "#fff"; ctx.fillRect(head, cell * .5, 2, H - cell);
 
         if (t < 1) requestAnimationFrame(frame);
         else { ctx.clearRect(0, 0, W, H); title.style.webkitMaskImage = title.style.maskImage = ""; title.classList.remove("is-fx"); running = false; }
