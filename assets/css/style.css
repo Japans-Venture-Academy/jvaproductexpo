@@ -193,9 +193,19 @@ html.menu-open { overflow: hidden; }
 .hero { position: relative; min-height: 100vh; min-height: 100svh; display: grid; place-items: center; padding: calc(var(--nav-h) + 40px) 20px 110px; overflow: hidden; text-align: center; }
 .hero__content { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 20px; max-width: 980px; }
 .hero__title { font-size: clamp(3.2rem, 11vw, 8rem); font-weight: 900; letter-spacing: -.045em; line-height: .92; }
-.hero__title .grad { background: var(--grad-red); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .02em; text-shadow: none; }
-.hero__title, .hero__date { text-shadow: 0 4px 30px rgba(0, 0, 0, .45); }
-.hero__date { font-size: clamp(14px, 1.6vw, 18px); font-weight: 500; letter-spacing: .08em; color: var(--red-text); }
+.hero__title .grad { background: linear-gradient(90deg, #ff9466, #ff4d3a 50%, #ff2a2a); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .02em; text-shadow: none; filter: drop-shadow(0 0 28px rgba(255, 60, 40, .35)); }
+.hero__title .dot { color: #ff2a2a; }
+.hero__title { text-shadow: 0 4px 30px rgba(0, 0, 0, .45); }
+/* date / time / place as solid chips so they read clearly over the swirl */
+.hero__meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; list-style: none; margin: 6px 0 0; padding: 0; }
+.hero__chip { display: inline-flex; align-items: center; gap: 10px; padding: 11px 20px 11px 15px; border-radius: 999px; text-decoration: none; white-space: nowrap;
+  font-size: clamp(15px, 1.45vw, 18px); font-weight: 500; letter-spacing: .01em; color: #fff;
+  background: rgba(8, 4, 6, .62); border: 1px solid rgba(255, 255, 255, .16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 12px 30px -14px rgba(0, 0, 0, .8);
+  transition: border-color .25s, background .25s, transform .25s var(--ease); }
+.hero__chip svg { flex: none; width: 19px; height: 19px; fill: none; stroke: var(--red-text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hero__chip--date { font-weight: 700; border-color: rgba(255, 60, 40, .6); background: linear-gradient(90deg, rgba(233, 29, 29, .28), rgba(8, 4, 6, .62)); }
+.hero__chip:hover { transform: translateY(-2px); border-color: rgba(255, 60, 40, .75); background: rgba(233, 29, 29, .22); }
 .hero__lead { max-width: 40rem; font-size: clamp(17px, 2vw, 21px); line-height: 1.6; color: var(--ink-65); text-wrap: balance; }
 .hero__lead-strong { display: block; color: var(--ink-85); font-weight: 500; }
 .rotator { display: inline-block; min-width: 7.2ch; text-align: center; vertical-align: bottom; overflow: hidden; }
@@ -567,6 +577,9 @@ html.menu-open { overflow: hidden; }
   .nav__mobile { padding-inline: 16px; }
   .hero { padding: calc(var(--nav-h) + 28px) 16px 96px; }
   .hero__content { gap: 18px; }
+  .hero__meta { gap: 8px; }
+  .hero__chip { font-size: 14px; gap: 7px; padding: 9px 14px 9px 11px; }
+  .hero__chip svg { width: 16px; height: 16px; }
   .eyebrow { font-size: 10px; letter-spacing: .28em; }
   .hero__actions { width: 100%; flex-direction: column; align-items: stretch; }
   .hero__actions .cta, .hero__actions .ghost { justify-content: center; }
