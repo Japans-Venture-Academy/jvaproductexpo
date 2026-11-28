@@ -6,6 +6,7 @@
   const CONFIG = {
     lumaEventId: "evt-78tbc6TWugMiJ98",                        // Luma > Manage event > More > Embed event
     lumaUrl: "https://luma.com/event/evt-78tbc6TWugMiJ98",
+    eventDate: "2026-12-15",                                    // all times below are JST (+09:00)
     eventStart: "2026-12-15T18:30:00+09:00",
     eventEnd: "2026-12-15T21:00:00+09:00",
     contactEmail: "japansventureacademy@gmail.com",
@@ -14,12 +15,26 @@
     rotatingWords: ["founders", "builders", "investors", "coaches", "students", "dreamers"]
   };
 
+  // Calendar timeline. `lane` 0 = main program column, 1 = side column (runs in parallel).
+  const CATEGORIES = {
+    checkin: { label: "Check-in", color: "#f59e0b" },
+    showcase: { label: "Showcase", color: "#ff1a1a" },
+    network: { label: "Networking", color: "#3b82f6" },
+    booth: { label: "Startup Booth", color: "#10b981" }
+  };
+  const TIMELINE = { from: "18:00", to: "21:30", lanes: [[0, .64], [.64, .36]] };
   const SCHEDULE = [
-    { time: "18:30", title: "Registration", desc: "Doors open. Check in and grab a drink.", icon: "door" },
-    { time: "18:45", title: "Event starts", desc: "Opening and the Fall 2026 cohort product showcase.", icon: "mic" },
-    { time: "19:50", title: "Networking", desc: "Meet the founders, coaches, investors and guests.", icon: "people" },
-    { time: "21:00", title: "Event ends", desc: "Final goodbyes. See you at the next launch.", icon: "flag" }
+    { start: "18:30", end: "18:45", title: "Registration", desc: "Doors open. Check in and grab a drink.", cat: "checkin", lane: 0 },
+    { start: "18:45", end: "19:50", title: "Opening & product showcase", desc: "Opening and the Fall 2026 cohort product showcase.", cat: "showcase", lane: 0 },
+    { start: "19:50", end: "21:00", title: "Networking", desc: "Meet the founders, coaches, investors and guests.", cat: "network", lane: 0 },
+    { start: "18:30", end: "21:00", title: "Startup Booth", desc: "Running all evening. Find an internship or your next role here!", cat: "booth", lane: 1 }
   ];
+  const SCHEDULE_END = { time: "21:00", label: "Event ends · See you at the next launch" };
+
+  // Thank-you marquee. Replace the placeholders with real names.
+  // Each entry can be a plain name ("Jane Doe") or { name: "Jane Doe", org: "Acme" }.
+  const MENTORS = ["Name Surname", "Name Surname", "Name Surname", "Name Surname", "Name Surname", "Name Surname"];
+  const LECTURERS = ["Name Surname", "Name Surname", "Name Surname", "Name Surname", "Name Surname", "Name Surname"];
 
   const SPEAKERS = [
     { role: "Keynote speaker", tags: ["Keynote", "Opening"] },
@@ -45,6 +60,13 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const pad = n => String(n).padStart(2, "0");
+  const at = hhmm => `${CONFIG.eventDate}T${hhmm}:00+09:00`;
+  const toMin = hhmm => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
+  const stamp = iso => new Date(iso).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const gcalUrl = ({ title, start, end, details }) =>
+    `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}` +
+    `&dates=${stamp(start)}/${stamp(end)}&details=${encodeURIComponent(details)}&location=${encodeURIComponent(CONFIG.venue)}`;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const desktop = matchMedia("(min-width: 1024px)");
 
@@ -145,7 +167,7 @@
 
   /* ---------- hero: countdown ---------- */
   const start = new Date(CONFIG.eventStart).getTime(), end = new Date(CONFIG.eventEnd).getTime();
-  const cd = $("#countdown"), pad = n => String(n).padStart(2, "0");
+  const cd = $("#countdown");
   const tick = () => {
     const now = Date.now();
     if (now >= start) {
@@ -189,28 +211,72 @@
   }
   desktop.addEventListener("change", onScroll);
 
-  /* ---------- schedule ---------- */
-  const ICONS = {
-    door: '<path d="M4 21h16M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17"/><path d="M14 12h.01"/>',
-    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>',
-    people: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c2.8.3 5 2.7 5 5.8"/>',
-    flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'
-  };
-  const floats = ["up-down", "down-up", "down-up", "up-down"];
-  const sched = $("#sched");
-  if (sched) {
-    sched.innerHTML = SCHEDULE.map((s, i) => `
-      <div class="scard-wrap" data-reveal="${i % 2 ? "right" : "left"}" style="--d:${(Math.floor(i / 2) * .12).toFixed(2)}s">
-        <article class="scard gborder" data-float="${floats[i % floats.length]}" style="animation-delay:${i * .5}s">
-          <span class="blob blob--tr" aria-hidden="true"></span>
-          <div class="scard__top"><span class="scard__step">${pad(i + 1)} / ${pad(SCHEDULE.length)}</span>
-            <span class="scard__icon" aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS[s.icon] || ""}</svg></span></div>
-          <p class="scard__time">${esc(s.time)}</p>
-          <h3 class="scard__title">${esc(s.title)}</h3>
-          <p class="scard__desc">${esc(s.desc)}</p>
-        </article>
-      </div>`).join("");
+  /* ---------- schedule: calendar timeline ---------- */
+  const gAll = $("#gcal-all");
+  if (gAll) gAll.href = gcalUrl({ title: "JVA Startup Product Expo 2026", start: CONFIG.eventStart, end: CONFIG.eventEnd,
+    details: `Japan's Venture Academy 8th Cohort Product Expo. Register: ${CONFIG.lumaUrl}` });
+
+  const grid = $("#cal-grid"), legend = $("#cal-legend");
+  if (grid) {
+    const from = toMin(TIMELINE.from), to = toMin(TIMELINE.to);
+    const plus = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/></svg>';
+    let lines = "";
+    for (let m = from; m <= to; m += 30) {
+      lines += `<div class="cal__line${m % 60 ? " is-half" : ""}" style="--t:${m - from}">${m % 60 ? "" : `<span>${pad(Math.floor(m / 60))}:00</span>`}</div>`;
+    }
+    const events = SCHEDULE.map(ev => {
+      const c = CATEGORIES[ev.cat] || { label: "", color: "#ffffff" };
+      const [x, w] = TIMELINE.lanes[ev.lane || 0];
+      const len = toMin(ev.end) - toMin(ev.start);
+      const href = gcalUrl({ title: `${ev.title} · JVA Product Expo 2026`, start: at(ev.start), end: at(ev.end),
+        details: `${ev.desc}\n\nJVA Startup Product Expo 2026. Register: ${CONFIG.lumaUrl}` });
+      return `<a class="cal__ev${len < 30 ? " is-short" : ""}" data-cat="${ev.cat}" href="${href}" target="_blank" rel="noopener noreferrer"
+          style="--s:${toMin(ev.start) - from};--len:${len};--x:${x};--w:${w};--c:${c.color}"
+          aria-label="${esc(`${ev.title}, ${ev.start} to ${ev.end}. Add to Google Calendar`)}">
+          <span class="cal__time">${esc(ev.start)} – ${esc(ev.end)}</span>
+          <span class="cal__title">${esc(ev.title)}</span>
+          <span class="cal__desc">${esc(ev.desc)}</span>
+          <span class="cal__add" title="Add to Google Calendar">${plus}</span>
+        </a>`;
+    }).join("");
+    const end = `<div class="cal__end" style="--t:${toMin(SCHEDULE_END.time) - from}" aria-hidden="true"><span>${esc(SCHEDULE_END.time)} · ${esc(SCHEDULE_END.label)}</span></div>`;
+    grid.style.setProperty("--span", to - from);
+    grid.innerHTML = `<div class="cal__inner">${lines}${events}${end}<div class="cal__now" id="cal-now" hidden><span>Now</span></div></div>`;
+
+    // legend chips double as filters
+    const used = [...new Set(SCHEDULE.map(e => e.cat))];
+    legend.innerHTML = used.map(k => `<button class="chip" type="button" data-cat="${k}" aria-pressed="true" style="--c:${CATEGORIES[k].color}">${esc(CATEGORIES[k].label)}</button>`).join("");
+    legend.addEventListener("click", e => {
+      const b = e.target.closest(".chip"); if (!b) return;
+      const on = b.getAttribute("aria-pressed") !== "true";
+      b.setAttribute("aria-pressed", String(on));
+      $$(`.cal__ev[data-cat="${b.dataset.cat}"]`, grid).forEach(ev => { ev.classList.toggle("is-dim", !on); ev.tabIndex = on ? 0 : -1; });
+    });
+
+    // red "now" line on the day itself, like a calendar app
+    const nowEl = $("#cal-now");
+    const moveNow = () => {
+      const t = (Date.now() - new Date(at(TIMELINE.from)).getTime()) / 60000;
+      const show = t >= 0 && t <= to - from;
+      nowEl.hidden = !show;
+      if (show) nowEl.style.setProperty("--t", t.toFixed(1));
+    };
+    moveNow(); setInterval(moveNow, 30000);
   }
+
+  /* ---------- mentors & lecturers marquee ---------- */
+  const nameItem = (p, role, hidden) => {
+    const o = typeof p === "string" ? { name: p } : p;
+    return `<span class="nm"${hidden ? ' aria-hidden="true"' : ""}><i>${esc(role)}</i>${esc(o.name)}${o.org ? `<small>${esc(o.org)}</small>` : ""}</span>`;
+  };
+  const nameRow = (list, role) => {
+    if (!list.length) return "";
+    let half = [...list]; while (half.length < 10) half = half.concat(list);
+    return [...half, ...half].map((p, k) => nameItem(p, role, k >= list.length)).join("");
+  };
+  const nm1 = $("#names-mentors"), nm2 = $("#names-lecturers");
+  if (nm1) nm1.innerHTML = nameRow(MENTORS, "Mentor");
+  if (nm2) nm2.innerHTML = nameRow(LECTURERS, "Lecturer");
 
   /* ---------- speakers carousel ---------- */
   const SIL = '<svg viewBox="0 0 200 220" aria-hidden="true"><circle cx="100" cy="78" r="44"/><path d="M14 220c0-52 38-92 86-92s86 40 86 92z"/></svg>';
@@ -296,10 +362,9 @@
   /* ---------- add to calendar ---------- */
   const calBtn = $("#add-cal");
   if (calBtn) {
-    const stamp = iso => new Date(iso).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
     const title = "JVA Startup Product Expo 2026";
     const details = `Japan's Venture Academy 8th Cohort Product Expo. Register: ${CONFIG.lumaUrl}`;
-    const gcal = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${stamp(CONFIG.eventStart)}/${stamp(CONFIG.eventEnd)}&details=${encodeURIComponent(details)}&location=${encodeURIComponent(CONFIG.venue)}`;
+    const gcal = gcalUrl({ title, start: CONFIG.eventStart, end: CONFIG.eventEnd, details });
     const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//JVA//Product Expo//EN", "BEGIN:VEVENT",
       `UID:jva-product-expo-2026@japansventureacademy.com`, `DTSTAMP:${stamp(new Date().toISOString())}`,
       `DTSTART:${stamp(CONFIG.eventStart)}`, `DTEND:${stamp(CONFIG.eventEnd)}`, `SUMMARY:${title}`,

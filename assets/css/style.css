@@ -307,17 +307,55 @@ html.menu-open { overflow: hidden; }
 /* =========================================================
    SCHEDULE
    ========================================================= */
-.sched { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(18px, 2.4vw, 30px); }
-.scard-wrap { --d: 0s; }
-.scard { --r: 24px; height: 100%; padding: clamp(26px, 3vw, 38px); transition: transform .5s var(--ease), box-shadow .5s; }
-.scard:hover { transform: translateY(-8px); box-shadow: 0 30px 60px -30px rgba(233, 29, 29, .45), 0 0 0 1px rgba(255, 255, 255, .08); }
-.scard__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.scard__step { font: 500 11px var(--mono); color: var(--ink-40); letter-spacing: .12em; }
-.scard__icon { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: rgba(255, 26, 26, .1); border: 1px solid rgba(255, 26, 26, .25); }
-.scard__icon svg { width: 22px; height: 22px; fill: none; stroke: var(--red-text); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.scard__time { margin-top: 26px; font-size: clamp(3rem, 6vw, 4.6rem); font-weight: 900; letter-spacing: -.05em; line-height: .9; font-variant-numeric: tabular-nums; }
-.scard__title { margin-top: 14px; font-size: 11px; font-weight: 700; letter-spacing: .4em; text-transform: uppercase; color: var(--red-text); }
-.scard__desc { margin-top: 12px; font-size: 16px; line-height: 1.65; color: var(--ink-65); }
+.cal { max-width: 1060px; margin-inline: auto; }
+.cal__bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 20px; border-bottom: 1px solid var(--line); }
+.cal__tabs { display: flex; gap: 6px; }
+.cal__tab { position: relative; padding: 14px 24px 16px; border: 0; border-radius: 16px 16px 0 0; background: rgba(255, 26, 26, .08); text-align: left; cursor: default; }
+.cal__tab strong { display: block; font-size: 20px; font-weight: 700; letter-spacing: -.01em; color: var(--red-text); }
+.cal__tab span { display: block; margin-top: 2px; font-size: 14px; color: rgba(255, 90, 74, .7); }
+.cal__tab.is-active::after { content: ""; position: absolute; left: 16px; right: 16px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--grad-red); }
+.cal__bar .cta { margin-bottom: 12px; }
+.cal__legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.chip { display: inline-flex; align-items: center; padding: 8px 15px 8px 13px; border-radius: 10px; cursor: pointer; font: 700 12px/1.2 var(--font); letter-spacing: .16em; text-transform: uppercase;
+  color: color-mix(in srgb, var(--c) 65%, #fff); background: color-mix(in srgb, var(--c) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c) 30%, transparent); border-left: 3px solid var(--c); transition: opacity .25s, transform .25s var(--ease); }
+.chip:hover { transform: translateY(-2px); }
+.chip[aria-pressed="false"] { opacity: .35; }
+.cal__summary { margin: 18px 0 22px; font-size: 15px; color: var(--ink-65); }
+.cal__summary span { font-size: 12px; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; color: #34d399; }
+.cal__grid { --r: 24px; --ppm: 3.3px; --gut: 78px; padding: 30px 18px 34px 0; }
+.cal__inner { position: relative; margin-left: var(--gut); height: calc(var(--span, 210) * var(--ppm)); }
+.cal__line { position: absolute; left: 0; right: 0; top: calc(var(--t) * var(--ppm)); height: 1px; background: rgba(255, 255, 255, .09); }
+.cal__line.is-half { background: none; border-top: 1px dashed rgba(255, 255, 255, .05); }
+.cal__line span { position: absolute; right: calc(100% + 16px); top: 0; transform: translateY(-50%); font: 500 13px var(--mono); color: var(--ink-40); white-space: nowrap; }
+.cal__ev {
+  position: absolute; z-index: 1; top: calc(var(--s) * var(--ppm) + 2px); height: calc(var(--len) * var(--ppm) - 4px);
+  left: calc(var(--x) * 100% + 4px); width: calc(var(--w) * 100% - 8px);
+  display: flex; flex-direction: column; gap: 4px; padding: 12px 46px 12px 16px; overflow: hidden;
+  border-radius: 12px; border-left: 3px solid var(--c); text-decoration: none; color: #fff;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c) 26%, #0a0a0f), color-mix(in srgb, var(--c) 10%, #0a0a0f));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 22%, transparent);
+  transition: transform .3s var(--ease), box-shadow .3s, filter .3s, opacity .3s;
+}
+.cal__ev:hover, .cal__ev:focus-visible { z-index: 2; transform: translateY(-2px); filter: brightness(1.15); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent), 0 18px 40px -18px color-mix(in srgb, var(--c) 70%, transparent); }
+.cal__time { font: 500 13px var(--mono); color: var(--ink-65); }
+.cal__title { font-size: 19px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; color: color-mix(in srgb, var(--c) 45%, #fff); }
+.cal__desc { margin-top: 2px; font-size: 14px; line-height: 1.55; color: var(--ink-65); }
+.cal__ev.is-short { gap: 0; justify-content: center; padding-block: 4px; }
+.cal__ev.is-short .cal__time { font-size: 11px; line-height: 1.2; }
+.cal__ev.is-short .cal__title { font-size: 14px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal__ev.is-short .cal__desc { display: none; }
+.cal__add { position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .08); transition: background .25s, transform .25s var(--ease); }
+.cal__add svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.cal__ev:hover .cal__add, .cal__ev:focus-visible .cal__add { background: var(--c); transform: scale(1.08); }
+.cal__ev.is-short .cal__add { top: 50%; width: 26px; height: 26px; margin-top: -13px; }
+.cal__ev.is-dim { opacity: .12; filter: grayscale(1); pointer-events: none; }
+.cal__end { position: absolute; left: 0; right: 0; top: calc(var(--t) * var(--ppm)); border-top: 2px dashed rgba(255, 255, 255, .3); }
+.cal__end span { position: absolute; left: 4px; top: 10px; font-size: 11px; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; color: var(--ink-50); white-space: nowrap; }
+.cal__now { position: absolute; z-index: 4; left: -6px; right: 0; top: calc(var(--t) * var(--ppm)); height: 2px; background: var(--red-hi); box-shadow: 0 0 12px rgba(255, 26, 26, .7); pointer-events: none; }
+.cal__now::before { content: ""; position: absolute; left: 0; top: -5px; width: 12px; height: 12px; border-radius: 50%; background: var(--red-hi); }
+.cal__now span { position: absolute; right: calc(100% + 10px); top: -9px; font: 700 11px var(--mono); color: var(--red-text); text-transform: uppercase; }
+.cal__note { margin-top: 14px; font-size: 13px; color: var(--ink-40); text-align: center; }
 .booth { --r: 24px; margin-top: clamp(40px, 5vw, 64px); padding: clamp(24px, 3vw, 34px) clamp(24px, 3.4vw, 40px); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: clamp(18px, 3vw, 40px); }
 .booth__time { font-size: clamp(1.8rem, 3.4vw, 2.8rem); font-weight: 900; letter-spacing: -.04em; color: var(--red-hi); text-shadow: 0 0 26px rgba(255, 26, 26, .35); white-space: nowrap; }
 .booth__body .fcard__label { margin: 0 0 8px; padding: 0; }
@@ -327,15 +365,14 @@ html.menu-open { overflow: hidden; }
 /* =========================================================
    ORGANIZERS
    ========================================================= */
-.mini-title { text-align: center; font-size: 12px; font-weight: 700; letter-spacing: .5em; text-transform: uppercase; color: var(--ink-50); padding-left: .5em; }
-.orgs { margin-top: 34px; display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: clamp(14px, 3vw, 40px); }
-.org { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-width: 210px; padding: 26px 30px; border-radius: 20px; border: 1px solid var(--line); background: rgba(255, 255, 255, .025); text-decoration: none; transition: transform .4s var(--ease), border-color .3s, background .3s; }
-.org img { height: 56px; width: auto; opacity: .92; }
-.org > span:last-child { font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-50); }
-.org:hover { transform: translateY(-6px); border-color: rgba(255, 26, 26, .35); background: rgba(255, 26, 26, .05); }
-.org--text b { display: block; font-size: 26px; font-weight: 900; letter-spacing: .08em; line-height: 1; }
-.org--text b:first-child { color: var(--red-text); }
-.org--text b + b { margin-top: -8px; }
+.sup-title { text-align: center; font-size: clamp(1.9rem, 3.6vw, 2.8rem); letter-spacing: -.03em; }
+.orgs { margin-top: clamp(32px, 4vw, 52px); display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: clamp(20px, 5vw, 72px); }
+.org { margin: 0; width: min(380px, 100%); display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.org__logo { width: 100%; aspect-ratio: 40 / 21; border-radius: 22px; overflow: hidden; display: grid; place-items: center; background: #000; border: 1px solid var(--line); transition: transform .45s var(--ease), border-color .3s, box-shadow .45s; }
+.org__logo--city img { width: 58%; height: auto; }
+.org__logo--banner img { width: 100%; height: 100%; object-fit: cover; }
+.org:hover .org__logo { transform: translateY(-6px); border-color: rgba(255, 26, 26, .35); box-shadow: 0 30px 60px -30px rgba(233, 29, 29, .45); }
+.org figcaption { font-size: 12px; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; color: var(--ink-50); text-align: center; }
 
 /* =========================================================
    VENUE
@@ -397,6 +434,18 @@ html.menu-open { overflow: hidden; }
 .team__id { font: 700 12px var(--mono); letter-spacing: .12em; color: var(--red-text); }
 .team__name { display: inline-block; height: 18px; border-radius: 3px; background: linear-gradient(90deg, #e9e9e9, #fff, #cfcfcf) 0 0 / 200% 100%; animation: shimmer 4s linear infinite; }
 .team__note { font-size: 13px; color: var(--ink-40); }
+
+/* ---------- mentors & lecturers ---------- */
+.names { -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+.names__row { overflow: hidden; border-top: 1px solid var(--line); }
+.names__row:last-child { border-bottom: 1px solid var(--line); }
+.names__inner { display: flex; width: max-content; }
+.names:hover .names__inner { animation-play-state: paused; }
+.nm { display: inline-flex; align-items: baseline; gap: 12px; padding: 26px 34px; font-size: clamp(18px, 2vw, 24px); font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-65); white-space: nowrap; position: relative; transition: color .25s; }
+.nm::after { content: ""; position: absolute; right: -3px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--red); opacity: .7; }
+.nm:hover { color: #fff; }
+.nm i { font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: .35em; color: var(--red-text); }
+.nm small { font-size: 13px; letter-spacing: .08em; text-transform: none; color: var(--ink-40); }
 
 /* =========================================================
    REGISTER (JVA "stay in the loop" block)
@@ -518,7 +567,20 @@ html.menu-open { overflow: hidden; }
   .orb--2 { right: 9%; top: 12.5%; width: 14px; height: 14px; }
   .about__cards { grid-template-columns: minmax(0, 1fr); }
   .fcard { padding: 32px 24px; }
-  .sched { grid-template-columns: minmax(0, 1fr); }
+  .cal__grid { --ppm: 2.9px; --gut: 54px; padding-right: 10px; }
+  .cal__line span { right: calc(100% + 10px); font-size: 11px; }
+  .cal__ev { padding: 10px 10px 36px 12px; }
+  .cal__ev.is-short { padding: 4px 36px 4px 12px; }
+  .cal__time { font-size: 10.5px; letter-spacing: -.02em; white-space: nowrap; }
+  .cal__end span { right: 0; white-space: normal; letter-spacing: .18em; line-height: 1.6; }
+  .cal__title { font-size: 16px; }
+  .cal__desc { font-size: 13px; }
+  .cal__add { top: auto; bottom: 8px; right: 8px; width: 24px; height: 24px; }
+  .cal__ev.is-short .cal__add { bottom: auto; width: 24px; height: 24px; margin-top: -12px; }
+  .cal__add svg { width: 13px; height: 13px; }
+  .cal__tab { padding: 12px 18px 14px; }
+  .cal__bar .cta { width: 100%; justify-content: center; }
+  .chip { font-size: 11px; padding: 7px 12px 7px 10px; }
   .booth { grid-template-columns: minmax(0, 1fr); text-align: left; }
   .booth .ghost { justify-self: start; }
   .venue dl div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
