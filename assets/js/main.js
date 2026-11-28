@@ -44,6 +44,7 @@
 
   const FAQ = [
     { group: "General", items: [
+      ["What is the JVA Startup Bootcamp?", "Japan's Venture Academy's flagship program: three months where student teams go from a blank page to a live demo, with 12 lectures, a dedicated mentor and weekly check-ins. The Product Expo is the cohort's launch night."],
       ["Who can attend?", "Students curious about building products, startup enthusiasts, founders, investors, and anyone who wants to see the next generation of entrepreneurs."],
       ["Do I need to register?", "Yes. Hit Register at the top of the page to sign up on Luma, so we can plan for the right number of guests."],
       ["What language is the event in?", "The event is hosted in English."]
@@ -51,7 +52,8 @@
     { group: "On the day", items: [
       ["What time should I arrive?", "Registration opens at 18:30 and the program starts at 18:45. Networking begins at 19:50 if you can only make it later."],
       ["Are startups hiring?", "Yes. The Startup Booth runs from 18:30 to 21:00. Come find an internship or your next role."],
-      ["How can my company sponsor or exhibit?", "Email the JVA partnerships team and we'll get back to you with the sponsor options."]
+      ["How can my company sponsor or exhibit?", "Email the JVA partnerships team and we'll get back to you with the sponsor options."],
+      ["How do I join the next cohort?", "Applications for the next bootcamp cohort are open. Use the \"Apply for the next cohort\" button in the About section to sign up."]
     ]}
   ];
   /* =================================================== */
@@ -225,7 +227,6 @@ void main() {
       // full-strength swirl behind the hero, calmer behind content so text stays readable
       if (bgDim) bgDim.style.opacity = Math.min(.55, Math.max(0, (y - innerHeight * .25) / innerHeight) * .7).toFixed(3);
       spy();
-      story();
     });
   };
   addEventListener("scroll", onScroll, { passive: true });
@@ -277,52 +278,6 @@ void main() {
   };
   if (cd) tick();
 
-  /* ---------- about: rocket flight past one planet per bootcamp fact ---------- */
-  const track = $("#about-track"), flight = $("#flight"), cards = $$("#about-cards .fcard"), bar = $("#about-progress");
-  const fTrack = $("#flight-track"), stars = $("#flight-stars"), rocket = $("#rocket");
-  const planets = fTrack ? $$(".planet", fTrack) : [];
-  const n = cards.length;
-  if (track) { track.style.setProperty("--n", n); flight.style.setProperty("--n", n); }
-  let storyMode = null, lastIdx = -1, lastP = -1, boostT = null;
-  const boost = () => {
-    if (!rocket) return;
-    rocket.classList.add("is-boost");
-    clearTimeout(boostT); boostT = setTimeout(() => rocket.classList.remove("is-boost"), 260);
-  };
-  function story() {
-    if (!track || !n) return;
-    const isDesk = desktop.matches;
-    if (isDesk !== storyMode) {
-      storyMode = isDesk; lastIdx = -1; lastP = -1;
-      cards.forEach(c => c.classList.remove("is-active", "is-past", "is-in"));
-      if (!isDesk) cards.forEach(c => reveal(c));
-      fTrack.style.transform = "";
-    }
-    if (isDesk) {
-      const gap = flight.clientHeight * .72;
-      flight.style.setProperty("--gap", `${gap.toFixed(1)}px`);
-      const r = track.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
-      if (Math.abs(p - lastP) > .0005) { if (lastP >= 0 && p > 0 && p < 1) boost(); lastP = p; }
-      const c = Math.min(n - 1, Math.max(0, p * n - .5));   // continuous station index, centred in each slice
-      fTrack.style.transform = `translate3d(0, ${(c * gap).toFixed(1)}px, 0)`;
-      stars.style.transform = `translate3d(0, ${(p * 420).toFixed(1)}px, 0)`;
-      if (bar) bar.style.width = `${(p * 100).toFixed(1)}%`;
-      const idx = Math.min(n - 1, Math.floor(p * n));
-      if (idx === lastIdx) return;
-      lastIdx = idx;
-      cards.forEach((el, k) => { el.classList.toggle("is-active", k === idx); el.classList.toggle("is-past", k < idx); });
-      planets.forEach((el, k) => el.classList.toggle("is-near", k === idx));
-    } else if (rocket) {
-      // mobile: the rocket rides down the rail beside the cards
-      const r = flight.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, (innerHeight * .55 - r.top) / Math.max(1, r.height)));
-      if (Math.abs(p - lastP) > .001 && lastP >= 0 && p > 0 && p < 1) boost();
-      lastP = p;
-      flight.style.setProperty("--ry", `${(p * Math.max(0, r.height - rocket.offsetHeight)).toFixed(1)}px`);
-    }
-  }
-  desktop.addEventListener("change", onScroll);
 
   /* ---------- schedule: calendar timeline ---------- */
   const gAll = $("#gcal-all");
