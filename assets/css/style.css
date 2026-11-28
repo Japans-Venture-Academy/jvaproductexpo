@@ -363,10 +363,6 @@ html.menu-open { overflow: hidden; }
 /* ---------- hero title: code-sweep overlay ---------- */
 .title-fx { position: relative; }
 .title-fx__cv { position: absolute; pointer-events: none; z-index: 2; }
-.hero__title.is-fx {
-  -webkit-mask-image: linear-gradient(90deg, #000 var(--fx-a, 0px), transparent var(--fx-a, 0px), transparent var(--fx-b, 0px), #000 var(--fx-b, 0px));
-  mask-image: linear-gradient(90deg, #000 var(--fx-a, 0px), transparent var(--fx-a, 0px), transparent var(--fx-b, 0px), #000 var(--fx-b, 0px)); }
-
 /* =========================================================
    SCHEDULE
    ========================================================= */
