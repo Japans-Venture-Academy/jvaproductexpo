@@ -132,7 +132,7 @@
 
   /* ---------- backdrop: animated red mesh-gradient swirl (WebGL2) ---------- */
   const BG = {
-    colors: ["#000000", "#1a0500", "#e91d1d", "#000000", "#3a0a05"],   // blobs blended by inverse distance
+    colors: ["#000000", "#140403", "#b0151c", "#000000", "#2c0705"],   // blobs blended by inverse distance (kept deep so copy stays readable)
     speed: .25, distortion: .8, swirl: .6,
     resolution: .35,                                                     // render small and let CSS scale it; the gradient is soft
     fps: 30
@@ -225,7 +225,7 @@ void main() {
       if (hint) hint.classList.toggle("is-hidden", y > 40);
       totop.classList.toggle("is-visible", y > innerHeight * .8);
       // full-strength swirl behind the hero, calmer behind content so text stays readable
-      if (bgDim) bgDim.style.opacity = Math.min(.55, Math.max(0, (y - innerHeight * .25) / innerHeight) * .7).toFixed(3);
+      if (bgDim) bgDim.style.opacity = Math.min(.4, Math.max(0, (y - innerHeight * .2) / innerHeight) * .5).toFixed(3);
       spy();
     });
   };
@@ -445,6 +445,62 @@ void main() {
     document.addEventListener("click", e => { if (!menu.hidden && !menu.contains(e.target)) setCal(false); });
     addEventListener("keydown", e => { if (e.key === "Escape" && !menu.hidden) { setCal(false); calBtn.focus(); } });
   }
+
+  /* ---------- cursor: a faint rocket-exhaust trail behind the mouse ---------- */
+  (function cursorFire() {
+    if (reduceMotion || !matchMedia("(pointer: fine)").matches) return;
+    const cv = document.createElement("canvas"), ctx = cv.getContext("2d");
+    cv.className = "cursor-fx"; cv.setAttribute("aria-hidden", "true");
+    document.body.appendChild(cv);
+    let dpr = 1;
+    const size = () => { dpr = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; };
+    size(); addEventListener("resize", size);
+    const sprite = stops => {
+      const c = document.createElement("canvas"); c.width = c.height = 48;
+      const g = c.getContext("2d"), gr = g.createRadialGradient(24, 24, 0, 24, 24, 24);
+      stops.forEach(([o, col]) => gr.addColorStop(o, col));
+      g.fillStyle = gr; g.fillRect(0, 0, 48, 48);
+      return c;
+    };
+    const HOT = sprite([[0, "rgba(255,250,235,1)"], [.3, "rgba(255,210,140,.8)"], [.7, "rgba(255,120,50,.25)"], [1, "rgba(255,60,30,0)"]]);
+    const FIRE = sprite([[0, "rgba(255,150,80,.85)"], [.45, "rgba(240,50,30,.35)"], [1, "rgba(180,20,10,0)"]]);
+    const parts = [];
+    let lx = null, ly = null, raf = 0, last = 0;
+    const tick = now => {
+      const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i];
+        p.life += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .94; p.vy = p.vy * .94 + 30 * dt;
+        const k = p.life / p.max;
+        if (k >= 1) { parts.splice(i, 1); continue; }
+        const s = p.s * (.6 + k * 1.3);
+        ctx.globalAlpha = (1 - k) * .55;
+        ctx.drawImage(k < .3 ? HOT : FIRE, p.x - s / 2, p.y - s / 2, s, s);
+      }
+      if (parts.length) raf = requestAnimationFrame(tick);
+      else { raf = 0; last = 0; ctx.clearRect(0, 0, innerWidth, innerHeight); }
+    };
+    addEventListener("pointermove", e => {
+      if (e.pointerType !== "mouse") return;
+      const x = e.clientX, y = e.clientY;
+      if (lx === null) { lx = x; ly = y; }
+      const dx = x - lx, dy = y - ly, d = Math.hypot(dx, dy);
+      const n = Math.min(3, Math.floor(d / 10));
+      for (let i = 0; i < n; i++) {
+        const t = i / n;
+        parts.push({ x: lx + dx * t + (Math.random() - .5) * 3, y: ly + dy * t + (Math.random() - .5) * 3,
+          vx: -dx / d * 26 + (Math.random() - .5) * 16, vy: -dy / d * 26 + (Math.random() - .5) * 16,
+          life: 0, max: .28 + Math.random() * .22, s: 5 + Math.random() * 6 });
+      }
+      if (parts.length > 70) parts.splice(0, parts.length - 70);
+      lx = x; ly = y;
+      if (!raf && parts.length) raf = requestAnimationFrame(tick);
+    }, { passive: true });
+    document.addEventListener("pointerleave", () => { lx = ly = null; });
+  })();
 
   /* ---------- animated panel borders only run while visible ---------- */
   if ("IntersectionObserver" in window) {

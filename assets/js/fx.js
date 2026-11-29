@@ -121,9 +121,68 @@
     const worlds = cards.map(c => (BUILD[c.dataset.world] || BUILD.globe)());
 
     /* ---------- rocket + sprites ---------- */
-    const ROCKET = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 150"><defs><linearGradient id="b" x1="0" x2="1"><stop offset="0" stop-color="#b9b9c4"/><stop offset=".38" stop-color="#fff"/><stop offset="1" stop-color="#9d9daa"/></linearGradient><linearGradient id="r" x1="0" x2="1"><stop offset="0" stop-color="#a3120a"/><stop offset=".42" stop-color="#ff3b2b"/><stop offset="1" stop-color="#8c0b0b"/></linearGradient></defs><path d="M18 90 4 118v14l16-12z" fill="url(#r)"/><path d="M46 90 60 118v14l-16-12z" fill="url(#r)"/><path d="M32 2c18 20 18 58 16 118H16C14 60 14 22 32 2z" fill="url(#b)"/><path d="M32 2c10 10 14 22 15 32H17c1-10 5-22 15-32z" fill="url(#r)"/><circle cx="32" cy="55" r="9" fill="#0b0b1a" stroke="#d6d6de" stroke-width="3"/><circle cx="29" cy="52" r="3" fill="#e91d1d"/><path d="M23 76h18v4H23zM23 85h18v4H23z" fill="#e91d1d"/><path d="M30 96h4v22h-4z" fill="#8c0b0b"/><path d="M20 120h24l-4 10H24z" fill="#3a3a44"/></svg>';
-    const rocketImg = new Image();
-    rocketImg.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(ROCKET)}`;
+    /* 3D rocket: a lathed body (tail -> nose), three swept fins and a porthole,
+       flat-shaded with a key light, specular and a red rim light, painter-sorted */
+    const MAT = [[236, 236, 242], [233, 29, 29], [208, 22, 28], [74, 74, 86]];   // hull, red, fin, metal
+    const PROF = [[-.62, .082, 3], [-.57, .062, 3], [-.53, .048, 3], [-.5, .105, 0], [-.42, .127, 0], [-.25, .136, 0],
+      [-.05, .137, 1], [.01, .137, 0], [.18, .131, 0], [.26, .12, 1], [.34, .098, 1], [.41, .07, 1], [.47, .04, 1], [.51, .014, 1], [.525, 0, 1]];
+    const RK_FACES = (() => {
+      const SEG = 22, faces = [];
+      for (let j = 0; j < PROF.length - 1; j++) {
+        const [y1, r1, m] = PROF[j], [y2, r2] = PROF[j + 1], dy = y2 - y1, dr = r2 - r1, nl = Math.hypot(dy, dr) || 1;
+        for (let k = 0; k < SEG; k++) {
+          const a1 = k / SEG * TAU, a2 = (k + 1) / SEG * TAU, am = (a1 + a2) / 2;
+          faces.push({ m, two: false,
+            v: [[Math.cos(a1) * r1, y1, Math.sin(a1) * r1], [Math.cos(a2) * r1, y1, Math.sin(a2) * r1], [Math.cos(a2) * r2, y2, Math.sin(a2) * r2], [Math.cos(a1) * r2, y2, Math.sin(a1) * r2]],
+            n: [Math.cos(am) * dy / nl, -dr / nl, Math.sin(am) * dy / nl] });
+        }
+      }
+      for (let f = 0; f < 3; f++) {
+        const a = Math.PI / 6 + f * TAU / 3, c = Math.cos(a), sn = Math.sin(a);
+        faces.push({ m: 2, two: true, n: [-sn, 0, c],
+          v: [[.128, -.2], [.31, -.45], [.31, -.6], [.118, -.5]].map(([r, y]) => [c * r, y, sn * r]) });
+      }
+      return faces;
+    })();
+    const WINDOW = Array.from({ length: 18 }, (_, i) => { const t = i / 18 * TAU; return [Math.cos(t) * .052, .12 + Math.sin(t) * .052, .141]; });
+    const LIGHT = norm([-.45, -.62, .64]), HALF = norm([LIGHT[0], LIGHT[1], LIGHT[2] + 1]);
+    const drawHull = rk => {
+      const { X, Y, Z, S } = rk, T = v => [X[0] * v[0] + Y[0] * v[1] + Z[0] * v[2], X[1] * v[0] + Y[1] * v[1] + Z[1] * v[2], X[2] * v[0] + Y[2] * v[1] + Z[2] * v[2]];
+      const list = [];
+      for (const f of RK_FACES) {
+        let n = T(f.n);
+        if (!f.two && n[2] <= 0) continue;
+        if (f.two && n[2] < 0) n = [-n[0], -n[1], -n[2]];
+        const pts = f.v.map(T);
+        list.push([(pts[0][2] + pts[1][2] + pts[2][2] + pts[3][2]) / 4, pts, n, f.m]);
+      }
+      list.sort((a, b) => a[0] - b[0]);
+      ctx.lineJoin = "round"; ctx.lineWidth = .8; ctx.globalAlpha = 1;
+      for (const [, pts, n, m] of list) {
+        const dif = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
+        const spec = Math.pow(Math.max(0, n[0] * HALF[0] + n[1] * HALF[1] + n[2] * HALF[2]), m === 0 ? 38 : 22) * (m === 3 ? .45 : .9);
+        const rim = Math.pow(1 - Math.max(0, n[2]), 2.4) * .6, b = MAT[m], k = .26 + .82 * dif;
+        const col = `rgb(${Math.min(255, b[0] * k + 255 * spec + 255 * rim) | 0},${Math.min(255, b[1] * k + 255 * spec + 60 * rim) | 0},${Math.min(255, b[2] * k + 255 * spec + 40 * rim) | 0})`;
+        ctx.fillStyle = col; ctx.strokeStyle = col;
+        ctx.beginPath();
+        pts.forEach(([x, y], i) => (i ? ctx.lineTo(rk.x + x * S, rk.y + y * S) : ctx.moveTo(rk.x + x * S, rk.y + y * S)));
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      // porthole: dark glass, steel ring, a glint
+      const wn = T([0, 0, 1]);
+      if (wn[2] > .05) {
+        const wp = WINDOW.map(T);
+        ctx.beginPath();
+        wp.forEach(([x, y], i) => (i ? ctx.lineTo(rk.x + x * S, rk.y + y * S) : ctx.moveTo(rk.x + x * S, rk.y + y * S)));
+        ctx.closePath();
+        ctx.fillStyle = "#0d1430"; ctx.fill();
+        ctx.lineWidth = Math.max(1, S * .02); ctx.strokeStyle = "#c9ccd8"; ctx.stroke();
+        const g = T([-.018, .1, .142]);
+        ctx.globalAlpha = .85 * wn[2]; ctx.fillStyle = "#9fb8ff";
+        ctx.beginPath(); ctx.arc(rk.x + g[0] * S, rk.y + g[1] * S, Math.max(1, S * .014), 0, TAU); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    };
     const sprite = stops => {
       const c = document.createElement("canvas"); c.width = c.height = 64;
       const g = c.getContext("2d"), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -165,24 +224,23 @@
     };
 
     /* ---------- drawing ---------- */
-    const drawRocket = rk => {
+    const drawFlames = rk => {
       ctx.globalCompositeOperation = "lighter";
       for (const p of sparks) {
-        const k = p.life / p.max, img = k < .35 ? SP_HOT : SP_FIRE, s = p.size * (.6 + k * 1.4);
+        const k = p.life / p.max, img = k < .35 ? SP_HOT : SP_FIRE, sz = p.size * (.6 + k * 1.4);
         ctx.globalAlpha = (1 - k) * .9;
-        ctx.drawImage(img, p.x - s / 2, p.y - s / 2, s, s);
+        ctx.drawImage(img, p.x - sz / 2, p.y - sz / 2, sz, sz);
       }
-      const g = 26 + rk.boost * 18;
-      ctx.globalAlpha = .85;
+      const g = rk.S * .45 + rk.boost * 18;
+      ctx.globalAlpha = .9;
       ctx.drawImage(SP_GLOW, rk.nx - g, rk.ny - g, g * 2, g * 2);
+      ctx.drawImage(SP_HOT, rk.nx - g * .3, rk.ny - g * .3, g * .6, g * .6);
       ctx.globalCompositeOperation = "source-over";
       ctx.globalAlpha = 1;
-      if (rocketImg.complete && rocketImg.naturalWidth) {
-        ctx.save();
-        ctx.translate(rk.x, rk.y); ctx.rotate(rk.rot);
-        ctx.drawImage(rocketImg, -rk.w / 2, -rk.h / 2, rk.w, rk.h);
-        ctx.restore();
-      }
+    };
+    const drawRocket = rk => {
+      if (rk.Y[2] > 0) { drawFlames(rk); drawHull(rk); }      // nose toward us: exhaust sits behind the hull
+      else { drawHull(rk); drawFlames(rk); }
     };
 
     const project = (w, x, y, z, cx, cy, k, cyw, syw, cp, sp) => {
@@ -349,13 +407,19 @@
       theta += dt * (.5 + boost * 2.4);
       const ex = Math.cos(theta), ez = Math.sin(theta), orb = 1.62 * R0;
       const rx = AX + ex * orb, ry = AY + ez * orb * .3 - boost * R0 * .12;
-      const rot = Math.atan2(ex * orb * .3, -ez * orb) + Math.PI / 2;
-      const rh = clamp(R0 * .46, 36, 74) * (1 + .12 * ez), rw = rh * 64 / 150;
-      const bx = -Math.sin(rot), by = Math.cos(rot);            // unit vector out of the nozzle
-      const nx = rx + bx * rh * .4, ny = ry + by * rh * .4;
+      // orbit plane is tilted toward the viewer (sin = .3); the hull points along the orbit tangent
+      const sp3 = .3, cp3 = Math.sqrt(1 - sp3 * sp3), view = ([x, y, z]) => [x, y * cp3 + z * sp3, -y * sp3 + z * cp3];
+      const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      const Yv = norm(view([-ez, -.1 - boost * .45, ex])), Nv = view([0, -1, 0]);
+      const X0 = norm(cross(Yv, Nv)), Z0 = cross(X0, Yv), roll = time * 1.1, cr = Math.cos(roll), sr = Math.sin(roll);
+      const Xv = [X0[0] * cr + Z0[0] * sr, X0[1] * cr + Z0[1] * sr, X0[2] * cr + Z0[2] * sr];
+      const Zv = [Z0[0] * cr - X0[0] * sr, Z0[1] * cr - X0[1] * sr, Z0[2] * cr - X0[2] * sr];
+      const RS = clamp(R0 * .6, 44, 92) * (1 + .12 * ez);
+      const bx = -Yv[0], by = -Yv[1];                            // exhaust direction on screen
+      const nx = rx + bx * RS * .62, ny = ry + by * RS * .62;
       if (!reduce && dt) {
         for (let k = 0, m = 2 + Math.round(boost * 6); k < m; k++) {
-          const sp = (60 + Math.random() * 50) * (1 + boost * 1.5);
+          const sp = (70 + Math.random() * 50) * (1 + boost * 1.5);
           sparks.push({ x: nx + (Math.random() - .5) * 4, y: ny + (Math.random() - .5) * 4, vx: bx * sp + (Math.random() - .5) * 20, vy: by * sp + (Math.random() - .5) * 20,
             life: 0, max: .32 + Math.random() * .3, size: 6 + Math.random() * 6 + boost * 6 });
         }
@@ -365,7 +429,7 @@
           if (p.life >= p.max) sparks.splice(k, 1);
         }
       }
-      const rk = { x: rx, y: ry, rot, w: rw, h: rh, z: ez, nx, ny, boost };
+      const rk = { x: rx, y: ry, z: ez, X: Xv, Y: Yv, Z: Zv, S: RS, nx, ny, boost };
 
       // worlds, far to near
       const vis = [];
@@ -483,7 +547,6 @@
     addEventListener("resize", relayout);
     desktop.addEventListener("change", relayout);
     if (document.fonts) document.fonts.ready.then(relayout);
-    rocketImg.onload = () => { if (!running) render(0, 0, 0); };
     if (reduce) lock = 1;
     relayout();
   })();
