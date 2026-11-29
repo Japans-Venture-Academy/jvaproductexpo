@@ -147,7 +147,22 @@ body:not(.is-ready) .nav, body:not(.is-ready) .scroll-hint { opacity: 0; }
   background: radial-gradient(ellipse 55% 55% at 48% 46%, #5c0b0b, #1a0500 55%, #000 85%); } /* fallback when WebGL is unavailable */
 .backdrop__gl { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s ease; }
 .backdrop__gl.is-on { opacity: 1; }
-.backdrop__vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 30%, rgba(0, 0, 0, .75) 90%); }
+.backdrop__vignette { position: absolute; inset: 0; background: radial-gradient(ellipse 75% 70% at 55% 50%, rgba(6, 3, 8, .1), rgba(4, 2, 6, .7) 78%), radial-gradient(ellipse at center, transparent 40%, rgba(0, 0, 0, .6) 95%); }
+.backdrop__stars, .backdrop__stars::before, .backdrop__stars::after { position: absolute; inset: 0; pointer-events: none; }
+.backdrop__stars {
+  background-image: radial-gradient(1px 1px at 23px 41px, rgba(255, 255, 255, .7), transparent 100%), radial-gradient(1px 1px at 131px 17px, rgba(255, 255, 255, .55), transparent 100%),
+    radial-gradient(1px 1px at 77px 152px, rgba(255, 255, 255, .6), transparent 100%), radial-gradient(1px 1px at 189px 99px, rgba(255, 255, 255, .45), transparent 100%),
+    radial-gradient(1px 1px at 211px 187px, rgba(255, 190, 175, .6), transparent 100%), radial-gradient(1px 1px at 52px 203px, rgba(255, 255, 255, .5), transparent 100%);
+  background-size: 233px 211px; }
+.backdrop__stars::before { content: "";
+  background-image: radial-gradient(1.5px 1.5px at 61px 83px, #fff, transparent 100%), radial-gradient(1.4px 1.4px at 287px 211px, rgba(255, 255, 255, .85), transparent 100%),
+    radial-gradient(1.5px 1.5px at 349px 47px, rgba(255, 160, 140, .9), transparent 100%), radial-gradient(1.3px 1.3px at 161px 318px, rgba(255, 255, 255, .8), transparent 100%);
+  background-size: 397px 353px; }
+.backdrop__stars::after { content: ""; animation: twinkle-bg 5s ease-in-out infinite;
+  background-image: radial-gradient(2px 2px at 113px 389px, #fff, transparent 100%), radial-gradient(2px 2px at 457px 131px, rgba(255, 255, 255, .9), transparent 100%),
+    radial-gradient(1.8px 1.8px at 571px 463px, rgba(255, 200, 190, .9), transparent 100%);
+  background-size: 619px 541px; }
+@keyframes twinkle-bg { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
 .backdrop__dim { position: absolute; inset: 0; background: #050307; opacity: 0; will-change: opacity; }
 
 /* =========================================================
@@ -195,6 +210,10 @@ html.menu-open { overflow: hidden; }
 .hero__title { font-size: clamp(3.2rem, 11vw, 8rem); font-weight: 900; letter-spacing: -.045em; line-height: .92; }
 .hero__title .grad { background: linear-gradient(90deg, #ff9466, #ff4d3a 50%, #ff2a2a); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .02em; text-shadow: none; filter: drop-shadow(0 0 28px rgba(255, 60, 40, .35)); }
 .hero__title .dot { color: #ff2a2a; }
+.hero__tagline { margin-top: -6px; font-size: clamp(19px, 2.4vw, 29px); font-weight: 500; font-style: italic; letter-spacing: -.01em; line-height: 1.25; color: #fff; text-shadow: 0 2px 24px rgba(0, 0, 0, .6); text-wrap: balance; }
+.hero__tagline span { color: var(--red-text); }
+.hero__content::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 52%; width: min(1100px, 130%); height: 115%; translate: -50% -50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(6, 2, 4, .55), rgba(6, 2, 4, .28) 55%, transparent); }
 .hero__title { text-shadow: 0 4px 30px rgba(0, 0, 0, .45); }
 /* date / time / place as solid chips so they read clearly over the swirl */
 .hero__meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; list-style: none; margin: 6px 0 0; padding: 0; }
@@ -206,8 +225,7 @@ html.menu-open { overflow: hidden; }
 .hero__chip svg { flex: none; width: 19px; height: 19px; fill: none; stroke: var(--red-text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .hero__chip--date { font-weight: 700; border-color: rgba(255, 60, 40, .6); background: linear-gradient(90deg, rgba(233, 29, 29, .28), rgba(8, 4, 6, .62)); }
 .hero__chip:hover { transform: translateY(-2px); border-color: rgba(255, 60, 40, .75); background: rgba(233, 29, 29, .22); }
-.hero__lead { max-width: 40rem; font-size: clamp(17px, 2vw, 21px); line-height: 1.6; color: var(--ink-65); text-wrap: balance; }
-.hero__lead-strong { display: block; color: var(--ink-85); font-weight: 500; }
+.hero__lead { max-width: 40rem; font-size: clamp(16px, 1.8vw, 19px); line-height: 1.6; color: var(--ink-65); text-wrap: balance; }
 .rotator { display: inline-block; min-width: 7.2ch; text-align: center; vertical-align: bottom; overflow: hidden; }
 .rotator__word { display: inline-block; font-weight: 700; color: #fff; transition: opacity .45s var(--ease), transform .45s var(--ease); }
 .rotator__word.is-out { opacity: 0; transform: translateY(-18px); }
@@ -269,8 +287,7 @@ html.menu-open { overflow: hidden; }
    ========================================================= */
 .about { position: relative; }
 .about__track { position: relative; height: calc(100vh + var(--n, 6) * 70vh); }
-.about__bg { position: sticky; top: 0; z-index: 0; height: 100vh; margin-bottom: -100vh; pointer-events: none;
-  background: radial-gradient(ellipse 70% 65% at 58% 52%, rgba(6, 3, 8, .15), rgba(4, 2, 6, .72) 75%); }
+.about__bg { position: sticky; top: 0; z-index: 0; height: 100vh; margin-bottom: -100vh; pointer-events: none; }
 .space { display: block; width: 100%; height: 100%; }
 .about__sticky { position: sticky; top: 0; z-index: 1; height: 100vh; width: min(1240px, 100% - 48px); margin-inline: auto; padding-top: var(--nav-h);
   display: grid; grid-template-columns: minmax(0, 36%) 1fr minmax(0, 31%); align-items: center; perspective: 1400px; }
@@ -551,6 +568,8 @@ html.menu-open { overflow: hidden; }
 .footer__bottom { margin-top: 44px; padding-top: 22px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; font-size: 13px; color: var(--ink-40); }
 .footer__init { display: inline-flex; align-items: center; gap: 10px; }
 .footer__init img { height: 18px; width: auto; opacity: .7; }
+
+.cursor-fx { position: fixed; inset: 0; z-index: 300; pointer-events: none; }
 
 /* =========================================================
    BACK TO TOP
