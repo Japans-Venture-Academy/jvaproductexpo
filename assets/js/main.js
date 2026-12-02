@@ -64,17 +64,26 @@
   ];
 
   const FAQ = [
-    { group: "General", items: [
+    { group: "The Bootcamp", items: [
       ["What is the JVA Startup Bootcamp?", "Japan's Venture Academy's flagship program: three months where student teams go from a blank page to a live demo, with 12 lectures, a dedicated mentor and weekly check-ins. The Product Expo is the cohort's launch night."],
+      ["How much time does it take?", "Plan for 5–10 hours a week over the three months, split between lectures, team sessions, coaching with your mentor and work sessions with your team."],
+      ["Who can apply?", "University students living in Tokyo who are passionate about building a startup."],
+      ["Is there a fee?", "Yes. There is a lecture fee (授業料) of ¥5,000, paid at the start of the program."],
+      ["How do I join the next cohort?", { intro: "Applications for the next bootcamp cohort are open. Use the \"Apply for the next cohort\" button in the About section to sign up.",
+        steps: [
+          ["Online application", "Fill out the application form; it takes 10–15 minutes. You'll get an email confirmation within 24 hours. If you don't hear back within 3 days, email us."],
+          ["Interview", "Once you pass the initial screening, we invite you to a 30-minute interview with a personal and an analytical round, to understand your motivation and skill set. It's also your chance to learn more about our mission and learning objectives."],
+          ["Results", "We usually decide within 7 days of the final interview. You'll get an email with the decision and how to proceed."]
+        ],
+        cta: { href: "https://forms.gle/dP11PFMVkdZBEiECA", label: "Start your application" } }]
+    ]},
+    { group: "The Product Expo", items: [
       ["Who can attend?", "Students curious about building products, startup enthusiasts, founders, investors, and anyone who wants to see the next generation of entrepreneurs."],
       ["Do I need to register?", "Yes. Hit Register at the top of the page to sign up on Luma, so we can plan for the right number of guests."],
-      ["What language is the event in?", "The event is hosted in English."]
-    ]},
-    { group: "On the day", items: [
+      ["What language is the event in?", "The event is hosted in English."],
       ["What time should I arrive?", "Doors open at 18:45 and the program starts at 19:00, with startup pitches from 19:15. Running late? Networking and the startup booths start at 20:10, and results are announced at 20:50."],
       ["Are startups hiring?", "Yes. Visit the startup booths during networking, 20:10 to 20:50, to find an internship or your next role."],
-      ["How can my company sponsor or exhibit?", "Email the JVA partnerships team and we'll get back to you with the sponsor options."],
-      ["How do I join the next cohort?", "Applications for the next bootcamp cohort are open. Use the \"Apply for the next cohort\" button in the About section to sign up."]
+      ["How can my company sponsor or exhibit?", "Email the JVA partnerships team and we'll get back to you with the sponsor options."]
     ]}
   ];
   /* =================================================== */
@@ -133,6 +142,19 @@
   $$("a", mobile).forEach(a => a.addEventListener("click", () => setMenu(false)));
   addEventListener("keydown", e => { if (e.key === "Escape" && nav.classList.contains("is-open")) { setMenu(false); burger.focus(); } });
   desktop.addEventListener("change", e => { if (e.matches) setMenu(false); });
+
+  /* ---------- nav: Product Expo menu (desktop: hover or the arrow; mobile: the arrow opens the list) ---------- */
+  $$("[data-drop]").forEach(btn => {
+    const panel = document.getElementById(btn.getAttribute("aria-controls"));
+    const isOpen = () => btn.getAttribute("aria-expanded") === "true";
+    const set = open => { btn.setAttribute("aria-expanded", String(open)); panel.hidden = !open; };
+    btn.addEventListener("click", e => { e.stopPropagation(); set(!isOpen()); });
+    if (btn.dataset.drop !== "menu") return;
+    document.addEventListener("click", e => { if (isOpen() && !panel.contains(e.target)) set(false); });
+    addEventListener("keydown", e => { if (e.key === "Escape" && isOpen()) { set(false); btn.focus(); } });
+    $$("a", panel).forEach(a => a.addEventListener("click", () => set(false)));
+    desktop.addEventListener("change", () => set(false));
+  });
 
   /* ---------- scroll-spy ---------- */
   const spyIds = ["about", "sponsors", "faq"];
@@ -430,14 +452,20 @@ void main() {
   const faqList = $("#faq-list");
   if (faqList) {
     const chev = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    // an answer is plain text, or { intro, steps: [[title, text]], cta: { href, label } }
+    const answer = a => typeof a === "string" ? `<p>${esc(a)}</p>` :
+      (a.intro ? `<p class="faq__intro">${esc(a.intro)}</p>` : "") +
+      `<ol class="faq__steps">${a.steps.map(([t, d], i) => `<li><span class="faq__num" aria-hidden="true">${i + 1}</span><div><b><small>Step ${pad(i + 1)}</small>${esc(t)}</b><p>${esc(d)}</p></div></li>`).join("")}</ol>` +
+      (a.cta ? `<p><a class="faq__link" href="${esc(a.cta.href)}" target="_blank" rel="noopener noreferrer">${esc(a.cta.label)} ↗</a></p>` : "");
     let n = 0;
-    faqList.innerHTML = FAQ.map(g => `
+    const only = faqList.dataset.faqGroup;   // e.g. the expo page lists just its own group
+    faqList.innerHTML = FAQ.filter(g => !only || g.group === only).map(g => `
       <div class="faq__group" data-reveal="up">
         <h3 class="faq__label">${esc(g.group)}</h3>
         ${g.items.map(([q, a]) => { n++; return `
           <div class="faq__item">
             <button class="faq__q" type="button" aria-expanded="false" aria-controls="faq-a-${n}" id="faq-q-${n}">${esc(q)}${chev}</button>
-            <div class="faq__a" id="faq-a-${n}" role="region" aria-labelledby="faq-q-${n}"><div><p>${esc(a)}</p></div></div>
+            <div class="faq__a" id="faq-a-${n}" role="region" aria-labelledby="faq-q-${n}"><div>${answer(a)}</div></div>
           </div>`; }).join("")}
       </div>`).join("");
     faqList.addEventListener("click", e => {
@@ -475,62 +503,6 @@ void main() {
     document.addEventListener("click", e => { if (!menu.hidden && !menu.contains(e.target)) setCal(false); });
     addEventListener("keydown", e => { if (e.key === "Escape" && !menu.hidden) { setCal(false); calBtn.focus(); } });
   }
-
-  /* ---------- cursor: a faint rocket-exhaust trail behind the mouse ---------- */
-  (function cursorFire() {
-    if (reduceMotion || !matchMedia("(pointer: fine)").matches) return;
-    const cv = document.createElement("canvas"), ctx = cv.getContext("2d");
-    cv.className = "cursor-fx"; cv.setAttribute("aria-hidden", "true");
-    document.body.appendChild(cv);
-    let dpr = 1;
-    const size = () => { dpr = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; };
-    size(); addEventListener("resize", size);
-    const sprite = stops => {
-      const c = document.createElement("canvas"); c.width = c.height = 48;
-      const g = c.getContext("2d"), gr = g.createRadialGradient(24, 24, 0, 24, 24, 24);
-      stops.forEach(([o, col]) => gr.addColorStop(o, col));
-      g.fillStyle = gr; g.fillRect(0, 0, 48, 48);
-      return c;
-    };
-    const HOT = sprite([[0, "rgba(255,250,235,1)"], [.3, "rgba(255,210,140,.8)"], [.7, "rgba(255,120,50,.25)"], [1, "rgba(255,60,30,0)"]]);
-    const FIRE = sprite([[0, "rgba(255,150,80,.85)"], [.45, "rgba(240,50,30,.35)"], [1, "rgba(180,20,10,0)"]]);
-    const parts = [];
-    let lx = null, ly = null, raf = 0, last = 0;
-    const tick = now => {
-      const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, innerWidth, innerHeight);
-      ctx.globalCompositeOperation = "lighter";
-      for (let i = parts.length - 1; i >= 0; i--) {
-        const p = parts[i];
-        p.life += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .94; p.vy = p.vy * .94 + 30 * dt;
-        const k = p.life / p.max;
-        if (k >= 1) { parts.splice(i, 1); continue; }
-        const s = p.s * (.6 + k * 1.3);
-        ctx.globalAlpha = (1 - k) * .55;
-        ctx.drawImage(k < .3 ? HOT : FIRE, p.x - s / 2, p.y - s / 2, s, s);
-      }
-      if (parts.length) raf = requestAnimationFrame(tick);
-      else { raf = 0; last = 0; ctx.clearRect(0, 0, innerWidth, innerHeight); }
-    };
-    addEventListener("pointermove", e => {
-      if (e.pointerType !== "mouse") return;
-      const x = e.clientX, y = e.clientY;
-      if (lx === null) { lx = x; ly = y; }
-      const dx = x - lx, dy = y - ly, d = Math.hypot(dx, dy);
-      const n = Math.min(3, Math.floor(d / 10));
-      for (let i = 0; i < n; i++) {
-        const t = i / n;
-        parts.push({ x: lx + dx * t + (Math.random() - .5) * 3, y: ly + dy * t + (Math.random() - .5) * 3,
-          vx: -dx / d * 26 + (Math.random() - .5) * 16, vy: -dy / d * 26 + (Math.random() - .5) * 16,
-          life: 0, max: .28 + Math.random() * .22, s: 5 + Math.random() * 6 });
-      }
-      if (parts.length > 70) parts.splice(0, parts.length - 70);
-      lx = x; ly = y;
-      if (!raf && parts.length) raf = requestAnimationFrame(tick);
-    }, { passive: true });
-    document.addEventListener("pointerleave", () => { lx = ly = null; });
-  })();
 
   /* ---------- animated panel borders only run while visible ---------- */
   if ("IntersectionObserver" in window) {

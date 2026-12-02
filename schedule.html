@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&amp;display=swap">
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@401,501&amp;display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=5e69719a">
+<link rel="stylesheet" href="assets/css/style.css?v=3aa1a02c">
 <noscript><style>[data-reveal]{opacity:1!important;transform:none!important}.nav,.scroll-hint{opacity:1!important}</style></noscript>
 </head>
 <body>
@@ -35,36 +35,56 @@
 <header class="nav" id="nav">
   <div class="nav__line" aria-hidden="true"></div>
   <div class="nav__inner">
-    <a class="nav__brand" href="./" aria-label="JVA × Shibuya City · Product Expo 2026, home">
+    <a class="nav__brand" href="./" aria-label="JVA × Shibuya City · Startup Bootcamp, home">
       <img src="assets/img/jva-logo-white.png" alt="JVA" width="38" height="32">
       <span class="nav__x" aria-hidden="true">×</span>
       <img class="nav__partner" src="assets/img/shibuya-city.png" alt="Shibuya City" width="80" height="29">
     </a>
     <nav aria-label="Primary">
       <ul class="nav__links">
-        <li><a href="./#about">About</a></li>
-        <li><a href="schedule.html" class="is-active" aria-current="page">Schedule</a></li>
-        <li><a href="venue.html">Venue</a></li>
-        <li><a href="teams.html">Cohort Teams</a></li>
+        <li><a href="./#about">Bootcamp</a></li>
+        <li class="nav__drop">
+          <a class="nav__droplink is-active" href="expo.html">Product Expo</a>
+          <button class="nav__droptoggle" type="button" aria-expanded="false" aria-controls="expo-menu" aria-label="Show the Product Expo pages" data-drop="menu"><svg class="nav__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="nav__panel" id="expo-menu" hidden>
+            <a href="expo.html"><b>Overview</b><small>The bootcamp's finale night</small></a>
+            <a href="schedule.html" class="is-current" aria-current="page"><b>Schedule</b><small>Run of show · 18:45–21:00</small></a>
+            <a href="venue.html"><b>Venue</b><small>Sakura Deeptech Shibuya</small></a>
+            <a href="teams.html"><b>Cohort Teams</b><small>Who's pitching on the night</small></a>
+            <a href="schedule.html#judges"><b>Judges</b><small>Who's judging the pitches</small></a>
+            <a href="teams.html#booth"><b>Startup booths</b><small>During networking · 20:10–20:50</small></a>
+            <div class="nav__panelfoot"><span>Tue, Dec 15 · 18:45–21:00</span><a href="https://luma.com/rqb2cl1r?tk=0NfTob" target="_blank" rel="noopener">Register →</a></div>
+          </div>
+        </li>
         <li><a href="./#sponsors">Sponsors</a></li>
         <li><a href="./#faq">FAQ</a></li>
       </ul>
     </nav>
-    <a class="cta cta--sm nav__cta" href="https://luma.com/rqb2cl1r?tk=0NfTob" target="_blank" rel="noopener"><span class="cta__arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span><span>Register</span></a>
+    <a class="cta cta--sm nav__cta" href="https://luma.com/rqb2cl1r?tk=0NfTob" target="_blank" rel="noopener"><span class="cta__arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span><span>Register for the Expo</span></a>
     <button class="nav__burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
       <span></span><span></span><span></span>
     </button>
   </div>
   <div class="nav__mobile" id="mobile-menu" hidden>
     <ul>
-        <li><a href="./#about">About</a></li>
-        <li><a href="schedule.html" class="is-active" aria-current="page">Schedule</a></li>
-        <li><a href="venue.html">Venue</a></li>
-        <li><a href="teams.html">Cohort Teams</a></li>
+        <li><a href="./#about">Bootcamp</a></li>
+        <li class="nav__group">
+          <div class="nav__grouprow">
+            <a href="expo.html">Product Expo</a>
+            <button class="nav__groupbtn" type="button" aria-expanded="true" aria-controls="m-expo-menu" aria-label="Show the Product Expo pages" data-drop="accordion"><svg class="nav__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          </div>
+          <ul class="nav__sub" id="m-expo-menu">
+            <li><a href="schedule.html" class="is-current" aria-current="page">Schedule</a></li>
+            <li><a href="venue.html">Venue</a></li>
+            <li><a href="teams.html">Cohort Teams</a></li>
+            <li><a href="schedule.html#judges">Judges</a></li>
+            <li><a href="teams.html#booth">Startup booths</a></li>
+          </ul>
+        </li>
         <li><a href="./#sponsors">Sponsors</a></li>
         <li><a href="./#faq">FAQ</a></li>
     </ul>
-    <a class="cta" href="https://luma.com/rqb2cl1r?tk=0NfTob" target="_blank" rel="noopener"><span class="cta__arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span><span>Register on Luma</span></a>
+    <a class="cta" href="https://luma.com/rqb2cl1r?tk=0NfTob" target="_blank" rel="noopener"><span class="cta__arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span><span>Register for the Expo on Luma</span></a>
   </div>
 </header>
 
@@ -124,13 +144,14 @@
   <div class="footer__card gborder">
     <div class="footer__grid">
       <div class="footer__brand">
-        <a class="footer__logo" href="./"><img src="assets/img/jva-logo-white.png" alt="" width="44" height="36"><span>Product Expo 2026</span></a>
-        <p>Japan's Venture Academy 8th Cohort Product Expo. Three months of building, one night to launch. Tue, Dec 15, 2026 · Sakura Deeptech Shibuya.</p>
+        <a class="footer__logo" href="./"><img src="assets/img/jva-logo-white.png" alt="" width="44" height="36"><span>Startup Bootcamp</span></a>
+        <p>Japan's Venture Academy Startup Bootcamp, 8th Cohort. Three months of building, one night to launch: the Product Expo, Tue, Dec 15, 2026 · Sakura Deeptech Shibuya.</p>
       </div>
       <div>
         <h3 class="footer__head">Navigate</h3>
         <ul class="footer__links">
-          <li><a href="./#about">About</a></li>
+          <li><a href="./#about">Bootcamp</a></li>
+          <li><a href="expo.html">Product Expo</a></li>
           <li><a href="schedule.html">Schedule</a></li>
           <li><a href="venue.html">Venue</a></li>
           <li><a href="teams.html">Cohort Teams</a></li>
@@ -161,6 +182,6 @@
 <!-- ================= BACK TO TOP ================= -->
 <button class="totop" id="totop" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg></button>
 
-<script src="assets/js/main.js?v=b8041e1c" defer></script>
+<script src="assets/js/main.js?v=d9b35966" defer></script>
 </body>
 </html>

@@ -551,3 +551,106 @@
     relayout();
   })();
 })();
+
+/* =====================================================================
+   HERO TITLE: the "oo" in Bootcamp close up into two planets, a rocket
+   hops from the left one to the right one, then they open back into
+   letters. Plays as soon as the hero shows, then again every few minutes.
+   ===================================================================== */
+(() => {
+  "use strict";
+  const REPEAT = 5 * 60;          // seconds between plays; a play that falls due off screen waits until the title is back in view
+  const svg = document.querySelector(".oo__svg");
+  if (!svg || matchMedia("(prefers-reduced-motion: reduce)").matches) return;   // resting state is the plain letters
+  const qa = s => [...svg.querySelectorAll(s)];
+  const holes = qa(".oo__hole"), shades = qa(".oo__shade"), rings = qa(".oo__ring"), planets = qa(".oo__planet"), flashes = qa(".oo__flash");
+  const arc = svg.querySelector(".oo__arc"), rocket = svg.querySelector(".oo__rocket"), flame = svg.querySelector(".oo__flame");
+  const dots = qa(".oo__trail circle"), ripple = svg.querySelector(".oo__ripple"), storm = svg.querySelector(".oo__storm");
+  const C = [[57, 50], [173, 50]];
+  const L = arc.getTotalLength();
+  arc.style.strokeDasharray = L;
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const seg = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+  const out3 = t => 1 - (1 - t) ** 3, in2 = t => t * t, bump = t => Math.sin(Math.PI * t);
+  const inOut = t => (t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+  const around = ([x, y], k, extra = "") => `${extra} translate(${x} ${y}) scale(${k.toFixed(4)}) translate(${-x} ${-y})`;
+  const op = (el, v) => { el.style.opacity = v.toFixed(3); };
+  const at = p => arc.getPointAtLength(clamp(p, 0, 1) * L);
+
+  // the letters use the same gradient as the CSS text around them
+  const syncGradient = () => {
+    const box = svg.parentElement.getBoundingClientRect(), g = svg.closest(".grad").getBoundingClientRect();
+    if (!box.height) return;
+    const k = 100 / box.height, lg = svg.querySelector("#oo-text");
+    lg.setAttribute("x1", ((g.left - box.left) * k).toFixed(1));
+    lg.setAttribute("x2", ((g.right - box.left) * k).toFixed(1));
+  };
+  syncGradient();
+  addEventListener("resize", syncGradient);
+  if (document.fonts) document.fonts.ready.then(syncGradient);
+
+  /* one play, as a pure function of t (seconds):
+     0.6 holes close · 1.1 shading in · 1.7 ring in · 2.7 launch · 4.0 landing · 5.3 ring out · 5.5 shading out · 5.9 holes open · 6.8 done */
+  const H = 2.7, F = 1.3, END = 6.8;
+  const render = t => {
+    const u = t - H, land = seg(u, F, F + .6);
+    holes.forEach((h, i) => {
+      const k = in2(seg(t, .6 + i * .15, 1.2 + i * .15)) * (1 - out3(seg(t, 5.9 + i * .15, 6.5 + i * .15)));
+      h.setAttribute("rx", (23 * (1 - k)).toFixed(2)); h.setAttribute("ry", (28 * (1 - k)).toFixed(2));
+    });
+    planets.forEach((pl, i) => {
+      op(shades[i], seg(t, 1.1 + i * .15, 1.8 + i * .15) * (1 - seg(t, 5.5 + i * .15, 6.1 + i * .15)));
+      const k = 1 + .07 * bump(seg(t, 1.1 + i * .15, 1.8 + i * .15)) + .05 * bump(seg(t, 5.9 + i * .15, 6.5 + i * .15))
+        + (i ? .05 * bump(seg(u, F, F + .35)) : 0);
+      pl.setAttribute("transform", around(C[i], k));
+    });
+    const r = out3(seg(t, 1.7, 2.4)) * (1 - in2(seg(t, 5.3, 5.8)));
+    rings.forEach(g => { op(g, r); g.setAttribute("transform", around(C[1], .55 + .45 * r, "rotate(-20 173 50)")); });
+
+    // rocket: rises out of the left planet, low arc, sinks into the right one
+    const flying = u > 0 && u < F, p = inOut(seg(u, 0, F));
+    const a = at(p), b = at(Math.min(1, p + .005)), b0 = at(Math.max(0, p - .005));
+    const ang = Math.atan2(p < .995 ? b.y - a.y : a.y - b0.y, p < .995 ? b.x - a.x : a.x - b0.x) * 180 / Math.PI;
+    op(rocket, flying ? 1 : 0);
+    rocket.setAttribute("transform", `translate(${a.x.toFixed(1)} ${a.y.toFixed(1)}) rotate(${ang.toFixed(1)})`);
+    flame.setAttribute("transform", `scale(${(1 + .25 * Math.sin(u * 60)).toFixed(2)} 1)`);
+    dots.forEach((d, k) => {
+      const lag = (k + 1) * .04, pk = inOut(seg(u - lag, 0, F)), q = at(pk);
+      d.setAttribute("cx", q.x.toFixed(1)); d.setAttribute("cy", q.y.toFixed(1));
+      op(d, u > lag && pk < 1 ? .85 * (1 - k / dots.length) : 0);
+    });
+    arc.style.strokeDashoffset = (L * (1 - p)).toFixed(1);
+    op(arc, u <= 0 ? 0 : u < F ? .3 : .3 * (1 - seg(u, F, F + .9)));
+    op(flashes[0], u > 0 && u < .45 ? .22 * (1 - seg(u, 0, .45)) : 0);
+    op(flashes[1], u >= F ? .28 * (1 - seg(u, F, F + .5)) : 0);
+    op(ripple, u >= F ? .55 * (1 - land) : 0);
+    ripple.setAttribute("r", (53 + 28 * out3(land)).toFixed(1));
+    storm.setAttribute("cx", (20 + (t * 9) % 80).toFixed(1));
+  };
+
+  /* scheduling: play now, then every REPEAT seconds; pause while off screen or in a background tab */
+  let ready = false, playing = false, onScreen = false, elapsed = 0, last = 0, raf = 0, timer = 0, nextDue = 0;
+  const visible = () => onScreen && !document.hidden;
+  const frame = () => {
+    const now = performance.now();
+    elapsed += Math.min(.1, (now - last) / 1000); last = now;
+    if (elapsed >= END) { render(END); playing = false; raf = 0; schedule(); return; }
+    render(elapsed);
+    raf = requestAnimationFrame(frame);
+  };
+  const resume = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  const pause = () => { cancelAnimationFrame(raf); raf = 0; };
+  const tryPlay = () => {
+    if (!ready || !visible()) return;
+    if (playing) resume();
+    else if (performance.now() >= nextDue) { playing = true; elapsed = 0; resume(); }
+  };
+  const schedule = () => { nextDue = performance.now() + REPEAT * 1000; clearTimeout(timer); timer = setTimeout(tryPlay, REPEAT * 1000 + 50); };
+  if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; onScreen ? tryPlay() : pause(); }).observe(svg);
+  else onScreen = true;
+  document.addEventListener("visibilitychange", () => (document.hidden ? pause() : tryPlay()));
+  // first play once the preloader has lifted and the hero has faded in
+  const go = () => setTimeout(() => { ready = true; tryPlay(); }, 450);
+  if (document.body.classList.contains("is-ready")) go();
+  else new MutationObserver((_, mo) => { if (document.body.classList.contains("is-ready")) { mo.disconnect(); go(); } }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+})();

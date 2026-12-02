@@ -586,8 +586,6 @@ a.org:focus-visible .org__logo { outline: 2px solid var(--red-hi); outline-offse
 .footer__init { display: inline-flex; align-items: center; gap: 10px; }
 .footer__init img { height: 18px; width: auto; opacity: .7; }
 
-.cursor-fx { position: fixed; inset: 0; z-index: 300; pointer-events: none; }
-
 /* =========================================================
    BACK TO TOP
    ========================================================= */
@@ -676,4 +674,98 @@ a.org:focus-visible .org__logo { outline: 2px solid var(--red-hi); outline-offse
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
   html { scroll-behavior: auto; }
   [data-reveal] { opacity: 1; transform: none; }
+}
+
+/* =========================================================
+   BOOTCAMP HERO: planet "oo" title, Product Expo card
+   ========================================================= */
+.hero__logo--sm img { width: clamp(76px, 8vw, 112px); }
+.hero__title--bc { font-size: clamp(2.7rem, 8.6vw, 6rem); }
+.hero__title--bc .grad { white-space: nowrap; }
+
+/* "oo" in Bootcamp: letters that turn into two planets with a rocket hopping between them (sized in ex to track the x-height) */
+.oo { position: relative; display: inline-block; width: 2.3ex; height: 1ex; margin: 0 .08em 0 .03em; vertical-align: baseline; }
+.oo__svg { position: absolute; left: -.6ex; top: -.8ex; width: 3.5ex; height: 2.6ex; max-width: none; overflow: visible; }
+.oo__shade, .oo__ring, .oo__flash, .oo__ripple, .oo__rocket, .oo__trail circle, .oo__arc { opacity: 0; }
+.oo__arc { fill: none; stroke: #ffc2a0; stroke-width: 2; stroke-linecap: round; }
+.oo__ripple { fill: none; stroke: #ffd2b8; stroke-width: 3; }
+
+.ticket { --r: 22px; width: min(860px, 100%); margin-top: 6px; padding: 24px 28px 26px; display: grid; gap: 14px; text-align: left;
+  box-shadow: 0 40px 90px -50px rgba(233, 29, 29, .55); }
+.ticket__head { display: grid; gap: 6px; }
+.ticket__kicker { font-size: 12px; font-weight: 700; letter-spacing: .4em; text-transform: uppercase; color: var(--red-text); }
+.ticket__title { display: inline-flex; align-items: center; gap: 12px; justify-self: start; font-size: clamp(2rem, 4.2vw, 3rem); font-weight: 900; letter-spacing: -.04em; line-height: 1; color: #fff; text-decoration: none; }
+.ticket__title .grad { background: linear-gradient(90deg, #ff9466, #ff4d3a 50%, #ff2a2a); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .02em; }
+.ticket__title svg { width: .6em; height: .6em; fill: none; stroke: var(--red-text); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--ease); }
+.ticket__title:hover svg { transform: translateX(5px); }
+.ticket .ticket__lead { max-width: none; margin: 0 0 2px; text-align: left; }
+.ticket .hero__meta { justify-content: flex-start; margin: 0; }
+.ticket__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; margin-top: 4px; padding-top: 18px; border-top: 1px solid var(--line); }
+.ticket .countdown { margin: 0; }
+.ticket .countdown__cell { min-width: clamp(62px, 8vw, 78px); padding: 10px 6px 9px; border-radius: 14px; text-align: center; }
+.ticket .countdown__cell strong { font-size: clamp(24px, 3.2vw, 32px); }
+.ticket .countdown__cell span { margin-top: 6px; font-size: 9.5px; }
+.ticket .countdown.is-live .countdown__cell { padding: 10px 20px; }
+.ticket__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* nav: "Product Expo" opens the expo page; hovering it (or its arrow) shows the expo pages */
+.nav__drop { position: relative; display: flex; align-items: center; gap: 2px; }
+.nav__droptoggle { display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; color: var(--ink-85); transition: color .2s, background .2s; }
+.nav__droptoggle:hover, .nav__droptoggle[aria-expanded="true"] { color: #fff; background: rgba(255, 255, 255, .06); }
+.nav__chev { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--ease); }
+[aria-expanded="true"] > .nav__chev { transform: rotate(180deg); }
+.nav__panel { position: absolute; z-index: 60; top: calc(100% + 20px); left: 50%; width: 320px; translate: -50% 0; padding: 8px; border-radius: 18px; display: grid; gap: 2px;
+  background: #0e0b10; border: 1px solid var(--line-2); box-shadow: 0 30px 70px -24px rgba(0, 0, 0, .95); }
+.nav__panel::before { content: ""; position: absolute; left: 0; right: 0; top: -22px; height: 22px; }   /* bridge so the pointer can travel down */
+.nav__panel[hidden] { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .nav__drop:hover > .nav__panel[hidden] { display: grid; }
+  .nav__drop:hover .nav__chev { transform: rotate(180deg); }
+}
+.nav__panel:not([hidden]), .nav__drop:hover > .nav__panel { animation: drop-in .28s var(--ease); }
+@keyframes drop-in { from { opacity: 0; transform: translateY(-6px); } }
+.nav__panel > a { display: block; padding: 11px 14px; border-radius: 12px; text-decoration: none; transition: background .2s; }
+.nav__panel > a:hover, .nav__panel > a:focus-visible { background: rgba(255, 26, 26, .1); }
+.nav__panel > a.is-current { background: rgba(255, 255, 255, .05); }
+.nav__panel b { display: block; font-size: 15px; font-weight: 700; color: #fff; }
+.nav__panel small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--ink-50); }
+.nav__panelfoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; padding: 12px 14px 6px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-50); }
+.nav__panelfoot a { font-weight: 700; color: var(--red-text); text-decoration: none; white-space: nowrap; }
+.nav__panelfoot a:hover { color: #fff; }
+.nav__grouprow { display: flex; align-items: center; gap: 4px; }
+.nav__grouprow > a { flex: 1; }
+.nav__groupbtn { flex: none; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 12px; background: none; cursor: pointer; color: var(--red-text); transition: background .2s; }
+.nav__groupbtn:hover, .nav__groupbtn[aria-expanded="true"] { background: rgba(255, 255, 255, .05); }
+.nav__groupbtn .nav__chev { width: 20px; height: 20px; }
+.nav__mobile .nav__sub { margin: 4px 0 8px 16px; padding-left: 12px; border-left: 1px solid var(--line-2); gap: 2px; }
+.nav__mobile .nav__sub[hidden] { display: none; }
+.nav__mobile .nav__sub a { padding: 10px 14px; font-size: 17px; }
+
+/* FAQ: step-by-step answers, and a one-column list on the expo page */
+.faq--single { grid-template-columns: minmax(0, 1fr); max-width: 760px; margin-inline: auto; }
+.faq__a .faq__intro { padding-bottom: 14px; }
+.faq__steps { list-style: none; margin: 0 0 16px; padding: 0 2px; display: grid; gap: 14px; }
+.faq__steps li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; align-items: start; }
+.faq__num { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; font-size: 17px; font-weight: 500; color: #fff; background: var(--red); }
+.faq__steps li:nth-child(even) .faq__num { background: #1b1b1f; color: var(--red-text); box-shadow: inset 0 0 0 1px rgba(255, 90, 74, .45); }
+.faq__steps b { display: block; padding-top: 2px; font-size: 16px; color: #fff; }
+.faq__steps b small { display: block; margin-bottom: 2px; font-size: 10.5px; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; color: var(--red-text); }
+.faq__a .faq__steps p { padding: 4px 0 0; font-size: 15px; line-height: 1.65; }
+.faq__link { font-weight: 700; color: var(--red-text); text-decoration: none; }
+.faq__link:hover { color: #fff; }
+
+@media (max-width: 760px) {
+  .hero__logo--sm { display: none; }               /* the nav carries the logo; keeps Register above the fold */
+  .ticket { padding: 20px 14px; gap: 12px; text-align: center; }
+  .ticket__head { justify-items: center; }
+  .ticket__title { justify-self: center; }
+  .ticket .ticket__lead { text-align: center; }
+  .ticket .hero__meta { justify-content: center; gap: 6px; }
+  .ticket .hero__chip { font-size: 13px; padding: 8px 12px 8px 10px; gap: 6px; }
+  .ticket .hero__chip svg { width: 15px; height: 15px; }
+  .ticket__row { flex-direction: column; align-items: stretch; }
+  .ticket .countdown { justify-content: center; }
+  .ticket .countdown__cell { min-width: 0; flex: 1; }
+  .ticket__actions { flex-direction: column; }
+  .ticket__actions .cta, .ticket__actions .ghost { justify-content: center; }
 }
