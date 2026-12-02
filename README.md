@@ -8,7 +8,7 @@ Plain static HTML, CSS and JavaScript. There is no build step and no dependencie
 index.html            home: Startup Bootcamp hero (planet "oo" title) with the Product Expo card
                       and countdown, bootcamp story (rocket flight), supported by, sponsors,
                       mentor/lecturer thanks, FAQ
-expo.html             Product Expo landing: hero + countdown, expo FAQ
+expo.html             Product Expo landing: hero + countdown, the night at a glance, expo FAQ
 schedule.html         calendar timeline + judges
 venue.html            venue details, map, add-to-calendar
 teams.html            cohort teams + startup booth
@@ -35,9 +35,9 @@ Text lives in the HTML files:
 - Product Expo landing: `expo.html`.
 - Page intros: the sub-pages.
 
-The hero title in `index.html` rests as plain "Bootcamp". Its two "o"s turn into planets and a rocket hops between them, once on load and then every few minutes (`REPEAT` in `assets/js/fx.js`). Visitors who ask for reduced motion only see the letters.
+The hero title in `index.html` is the plain word "Bootcamp". `assets/js/fx.js` measures its two "o"s as the font renders them and draws two planets over them, with a rocket hopping from one to the other, once on load and then every few minutes (`REPEAT`). Visitors who ask for reduced motion only see the letters.
 
-The navigation (with the Product Expo menu), the footer and the Register link (`https://luma.com/rqb2cl1r?tk=0NfTob`) are repeated in all five HTML files. If you change one, change all five.
+The navigation (with the Bootcamp and Product Expo menus, which open on hover), the footer and the Register link (`https://luma.com/rqb2cl1r?tk=0NfTob`) are repeated in all five HTML files. If you change one, change all five.
 
 CSS and JS URLs carry a content hash (`style.css?v=...`, the first 8 characters of the file's MD5) so browsers don't pair new HTML with a cached file. When you change `style.css`, `main.js` or `fx.js`, update its `?v=` in every HTML file, e.g. with `md5sum assets/css/style.css | cut -c1-8`.
 
