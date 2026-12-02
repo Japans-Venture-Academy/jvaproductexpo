@@ -34,18 +34,18 @@
   // { name: "Jane Doe", url: "https://www.linkedin.com/in/...", org: "Acme" }.
   // With a `url`, the name links to that profile in a new tab.
   const MENTORS = [
-    { name: "Bibi Ishikawa", url: "https://www.linkedin.com/in/futaba-bibi-ishikawa/" },
-    { name: "Saurabh Kumar", url: "https://www.linkedin.com/in/saurabh-kumar-iitd/" },
-    { name: "Eric Jung", url: "https://www.linkedin.com/in/erichjung/" },
-    { name: "Chiho (Nishiguchi) Nelson", url: "https://www.linkedin.com/in/chiho-nishiguchi/" },
-    { name: "Shakhboz (Shaha) Khayrilloev", url: "https://www.linkedin.com/in/shakhboz-khayrilloev/" }
+    { name: "Bibi Ishikawa", url: "https://www.linkedin.com/in/futaba-bibi-ishikawa/", org: "Incubate Fund" },
+    { name: "Saurabh Kumar", url: "https://www.linkedin.com/in/saurabh-kumar-iitd/", org: "Adora" },
+    { name: "Eric Jung", url: "https://www.linkedin.com/in/erichjung/", org: "Amazon" },
+    { name: "Chiho (Nishiguchi) Nelson", url: "https://www.linkedin.com/in/chiho-nishiguchi/", org: "Plug and Play" },
+    { name: "Shakhboz (Shaha) Khayrilloev", url: "https://www.linkedin.com/in/shakhboz-khayrilloev/", org: "Logistical" }
   ];
   const LECTURERS = [
-    { name: "Yuta Yoshimoto", url: "https://www.linkedin.com/in/yuta-yoshimoto-563428211/" },
-    { name: "Ashish Nair", url: "https://www.linkedin.com/in/ashish-nair-18474324/" },
-    { name: "Christine Bagarino", url: "https://www.linkedin.com/in/cbagarino/" },
-    { name: "Nobu Tanaka", url: "https://www.facebook.com/hironobu.tanachu" },
-    { name: "Jetha Chan" },
+    { name: "Yuta Yoshimoto", url: "https://www.linkedin.com/in/yuta-yoshimoto-563428211/", org: "Deloitte" },
+    { name: "Ashish Nair", url: "https://www.linkedin.com/in/ashish-nair-18474324/", org: "SoftBank" },
+    { name: "Christine Bagarino", url: "https://www.linkedin.com/in/cbagarino/", org: "AI × Social Business" },
+    { name: "Nobu Tanaka", url: "https://www.facebook.com/hironobu.tanachu", org: "ex-Toyota" },
+    { name: "Jetha Chan", org: "AI&" },
     { name: "Veronica Lee", url: "https://www.linkedin.com/in/ACoAAB1uPgQB2Y3PVZkCMhmCDKZX41HXGPgJKUE" },
     { name: "Ryuta Shibusawa", url: "https://www.linkedin.com/in/ryuta-shibusawa-japan/" },
     { name: "Chio Ishikawa", url: "https://www.linkedin.com/in/chioishikawa-454421166/" },
@@ -367,6 +367,11 @@ void main() {
   const nm1 = $("#names-mentors"), nm2 = $("#names-lecturers");
   if (nm1) nm1.innerHTML = nameRow(MENTORS, "Mentor");
   if (nm2) nm2.innerHTML = nameRow(LECTURERS, "Lecturer");
+  // Same scroll speed (px/s) whatever the names and companies add up to, so a long row doesn't race.
+  const NAMES_SPEED = 90;
+  const paceNames = () => [nm1, nm2].forEach(el => { if (el && el.scrollWidth) el.style.animationDuration = `${(el.scrollWidth / 2 / NAMES_SPEED).toFixed(1)}s`; });
+  paceNames();
+  if (document.fonts) document.fonts.ready.then(paceNames);
 
   /* ---------- speakers carousel ---------- */
   const SIL = '<svg viewBox="0 0 200 220" aria-hidden="true"><circle cx="100" cy="78" r="44"/><path d="M14 220c0-52 38-92 86-92s86 40 86 92z"/></svg>';
