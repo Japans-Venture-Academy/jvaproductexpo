@@ -443,16 +443,19 @@ html.menu-open { overflow: hidden; }
    ORGANIZERS
    ========================================================= */
 .sup-title { text-align: center; font-size: clamp(1.9rem, 3.6vw, 2.8rem); letter-spacing: -.03em; }
-.orgs { margin-top: clamp(32px, 4vw, 52px); display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: clamp(20px, 5vw, 72px); }
-.org { margin: 0; width: min(380px, 100%); text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.orgs { max-width: 1120px; margin: clamp(32px, 4vw, 52px) auto 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: clamp(16px, 2.2vw, 28px); }
+.org { margin: 0; width: 100%; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 16px; }
 .org__logo { width: 100%; aspect-ratio: 40 / 21; border-radius: 22px; overflow: hidden; display: grid; place-items: center; background: #000; border: 1px solid var(--line); transition: transform .45s var(--ease), border-color .3s, box-shadow .45s; }
 .org__logo--city img { width: 58%; height: auto; }
+.org__logo--light { background: #fff; }
+.org__logo--ai img { width: 62%; height: auto; }
+.org__logo--lovable img { width: 76%; height: auto; }
 .org__logo--banner img { width: 100%; height: 100%; object-fit: cover; }
-.org:hover .org__logo, .org:focus-visible .org__logo { transform: translateY(-6px); border-color: rgba(255, 26, 26, .35); box-shadow: 0 30px 60px -30px rgba(233, 29, 29, .45); }
+a.org:hover .org__logo, a.org:focus-visible .org__logo { transform: translateY(-6px); border-color: rgba(255, 26, 26, .35); box-shadow: 0 30px 60px -30px rgba(233, 29, 29, .45); }
 .org__name { font-size: 12px; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; color: var(--ink-50); text-align: center; transition: color .3s; }
-.org:hover .org__name, .org:focus-visible .org__name { color: #fff; }
-.org:focus-visible { outline: none; }
-.org:focus-visible .org__logo { outline: 2px solid var(--red-hi); outline-offset: 3px; }
+a.org:hover .org__name, a.org:focus-visible .org__name { color: #fff; }
+a.org:focus-visible { outline: none; }
+a.org:focus-visible .org__logo { outline: 2px solid var(--red-hi); outline-offset: 3px; }
 
 /* =========================================================
    VENUE
@@ -596,6 +599,7 @@ html.menu-open { overflow: hidden; }
 }
 @media (max-width: 1023px) {
   :root { --nav-h: 68px; }
+  .orgs { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 660px; row-gap: 28px; }
   .nav nav, .nav__cta { display: none; }
   .nav__burger { display: inline-flex; }
   .nav__mobile[hidden] { display: none; }
@@ -618,6 +622,10 @@ html.menu-open { overflow: hidden; }
 }
 @media (max-width: 760px) {
   .wrap, .wrap--narrow, .divider, .about__sticky { width: calc(100% - 32px); }
+  .orgs { gap: 14px; row-gap: 24px; }
+  .org { gap: 12px; }
+  .org__logo { border-radius: 16px; }
+  .org__name { font-size: 10px; letter-spacing: .2em; line-height: 1.6; }
   .nav__inner { width: calc(100% - 32px); }
   .nav__mobile { padding-inline: 16px; }
   .hero { padding: calc(var(--nav-h) + 28px) 16px 96px; }
