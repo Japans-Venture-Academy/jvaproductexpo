@@ -11,7 +11,11 @@
     contactEmail: "japansventureacademy@gmail.com",
     sponsorEmail: "partnerships.jva@gmail.com",
     venue: "Sakura Deeptech Shibuya, Shibuya, Tokyo",
-    rotatingWords: ["founders", "builders", "investors", "coaches", "students", "dreamers"]
+    rotatingWords: ["founders", "builders", "investors", "coaches", "students", "dreamers"],
+    // after eventEnd, every Register link (Luma) on every page turns into an Apply link to this form
+    applyUrl: "https://forms.gle/dP11PFMVkdZBEiECA",
+    applyLabel: "Apply for the next cohort",
+    applyNavLabel: "Apply for Cohort 09"
   };
 
   // Calendar timeline, written for guests: only what they see or take part in, not staff tasks.
@@ -301,6 +305,13 @@ void main() {
   /* ---------- hero: countdown ---------- */
   const start = new Date(CONFIG.eventStart).getTime(), end = new Date(CONFIG.eventEnd).getTime();
   const cd = $("#countdown");
+  // a changed digit rolls up out of view while the new one rolls in
+  const roll = (el, v) => {
+    v = String(v);
+    if (el.dataset.v === v) return;
+    const old = el.dataset.v; el.dataset.v = v;
+    el.innerHTML = old === undefined || reduceMotion ? esc(v) : `<span class="roll"><span>${esc(old)}</span><span>${esc(v)}</span></span>`;
+  };
   const tick = () => {
     const now = Date.now();
     if (now >= start) {
@@ -313,13 +324,25 @@ void main() {
       return;
     }
     const s = Math.floor((start - now) / 1000);
-    $("#cd-d").textContent = Math.floor(s / 86400);
-    $("#cd-h").textContent = pad(Math.floor(s % 86400 / 3600));
-    $("#cd-m").textContent = pad(Math.floor(s % 3600 / 60));
-    $("#cd-s").textContent = pad(s % 60);
+    roll($("#cd-d"), Math.floor(s / 86400));
+    roll($("#cd-h"), pad(Math.floor(s % 86400 / 3600)));
+    roll($("#cd-m"), pad(Math.floor(s % 3600 / 60)));
+    roll($("#cd-s"), pad(s % 60));
     setTimeout(tick, 1000 - (now % 1000));
   };
   if (cd) tick();
+
+  /* ---------- after the event: Register links become Apply links, on every page ---------- */
+  const toApply = () => $$('a[href^="https://luma.com"]').forEach(a => {
+    a.href = CONFIG.applyUrl;
+    const label = a.classList.contains("cta") && $("span:last-child", a);
+    if (label) label.textContent = a.classList.contains("nav__cta") ? CONFIG.applyNavLabel : CONFIG.applyLabel;
+    else if (a.classList.contains("ghost")) a.textContent = CONFIG.applyLabel;
+    else a.setAttribute("aria-label", CONFIG.applyLabel);   // icon-only link in the footer
+  });
+  const untilEnd = end - Date.now();
+  if (untilEnd <= 0) toApply();
+  else if (untilEnd < 2 ** 31 - 1) setTimeout(toApply, untilEnd);   // the page may still be open at 21:00
 
 
   /* ---------- schedule: calendar timeline ---------- */
@@ -476,7 +499,10 @@ void main() {
       const item = location.hash.length > 1 && faqList.querySelector(`.faq__item[id="${CSS.escape(location.hash.slice(1))}"]`);
       if (!item) return;
       item.querySelector(".faq__q").setAttribute("aria-expanded", "true");
-      item.scrollIntoView({ block: "start" });
+      const land = () => item.scrollIntoView({ block: "start", behavior: "instant" });
+      land();
+      // sections above can still change height while the page settles, so land again once it has
+      addEventListener("load", land, { once: true }); setTimeout(land, 800);
     };
     openFromHash();
     addEventListener("hashchange", openFromHash);
@@ -486,9 +512,16 @@ void main() {
   const expoRun = $("#expo-run");
   if (expoRun) {
     const [endTitle, endNote] = SCHEDULE_END.label.split(" · ");
-    expoRun.innerHTML = SCHEDULE.filter(ev => !ev.lane).map(ev =>
-      `<li style="--c:${(CATEGORIES[ev.cat] || {}).color || "#fff"}"><time>${esc(ev.start)}</time><div><b>${esc(ev.title)}</b></div></li>`).join("") +
-      `<li class="is-end"><time>${esc(SCHEDULE_END.time)}</time><div><b>${esc(endTitle)}</b>${endNote ? `<small>${esc(endNote)}</small>` : ""}</div></li>`;
+    const runs = SCHEDULE.filter(ev => !ev.lane);
+    expoRun.innerHTML = runs.map((ev, k) =>
+      `<li style="--i:${k};--c:${(CATEGORIES[ev.cat] || {}).color || "#fff"}"><time>${esc(ev.start)}</time><div><b>${esc(ev.title)}</b></div></li>`).join("") +
+      `<li class="is-end" style="--i:${runs.length}"><time>${esc(SCHEDULE_END.time)}</time><div><b>${esc(endTitle)}</b>${endNote ? `<small>${esc(endNote)}</small>` : ""}</div></li>`;
+    // on the night, the session running now gets a "Now" tag
+    const markNow = () => {
+      const now = Date.now();
+      runs.forEach((ev, k) => expoRun.children[k].classList.toggle("is-now", now >= Date.parse(at(ev.start)) && now < Date.parse(at(ev.end))));
+    };
+    markNow(); setInterval(markNow, 30000);
   }
 
   /* ---------- add to calendar ---------- */
