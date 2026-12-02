@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&amp;display=swap">
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@401,501&amp;display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=5e69719a">
+<link rel="stylesheet" href="assets/css/style.css?v=e4dea962">
 <noscript><style>[data-reveal]{opacity:1!important;transform:none!important}.nav,.scroll-hint{opacity:1!important}</style></noscript>
 </head>
 <body>
@@ -74,16 +74,18 @@
   <div class="wrap" data-reveal="up">
     <h1>Cohort teams<span class="dot">.</span></h1>
     <span class="shimmer" aria-hidden="true"></span>
-    <p>The Fall 2026 cohort teams are still under wraps. Their products get declassified on the night.</p>
+    <p>Meet the teams of the Fall 2026 cohort. Their products get declassified on the night.</p>
   </div>
 </section>
 
-<section class="section section--first section--bleed" id="teams">
-  <div class="marquee" aria-label="Cohort teams, revealed on Dec 15">
-    <div class="marquee__row"><div class="marquee__inner marquee--left" id="mq-1"></div></div>
-    <div class="marquee__row"><div class="marquee__inner marquee--right" id="mq-2"></div></div>
-  </div>
+<!-- ================= THIS YEAR'S TEAMS ================= -->
+<section class="section section--first" id="teams" aria-labelledby="teams-title">
   <div class="wrap">
+    <div class="cohort-head" data-reveal="up">
+      <h2 id="teams-title">Cohort 08 <span>· Fall 2026</span></h2>
+      <p class="cohort-head__status"><span class="when-pre">Products declassified Dec 15 · 18:30 JST</span><span class="when-post">Products declassified</span></p>
+    </div>
+    <div class="tgrid" id="team-grid"></div>
     <div class="booth gborder" data-reveal="up">
       <span class="blob blob--tr" aria-hidden="true"></span>
       <div class="booth__time">18:30–21:00</div>
@@ -97,7 +99,55 @@
   </div>
 </section>
 
+<!-- ================= PHOTO STRIP ================= -->
+<section class="strip" aria-label="Photos from past JVA cohorts">
+  <div class="marquee">
+    <div class="marquee__row"><div class="marquee__inner marquee--left strip__photos" id="strip-1"></div></div>
+    <div class="marquee__row" aria-hidden="true">
+      <div class="marquee__inner marquee--right strip__words">
+        <span><em>Japan's</em> Venture Academy</span><i>✦</i><span>7 cohorts</span><i>✦</i><span>100+ students</span><i>✦</i><span>700+ visitors</span><i>✦</i>
+        <span><em>Japan's</em> Venture Academy</span><i>✦</i><span>7 cohorts</span><i>✦</i><span>100+ students</span><i>✦</i><span>700+ visitors</span><i>✦</i>
+      </div>
+    </div>
+    <div class="marquee__row"><div class="marquee__inner marquee--left strip__photos strip__photos--slow" id="strip-2"></div></div>
+  </div>
+</section>
+
+<!-- ================= PAST COHORTS ================= -->
+<section class="section" id="archive" aria-labelledby="archive-title">
+  <div class="wrap">
+    <div class="shead" data-reveal="up">
+      <p class="eyebrow">The <span>archive</span></p>
+      <h2 id="archive-title">Seven cohorts before this one<span class="dot">.</span></h2>
+      <p>Every cohort ends the same way: a full room and a product on stage.</p>
+    </div>
+    <div class="arch" id="archive-list" data-reveal="up"></div>
+  </div>
+</section>
+
 </main>
+
+<!-- ================= TEAM DETAILS ================= -->
+<dialog class="tdlg" id="team-dialog" aria-labelledby="tdlg-title">
+  <div class="tdlg__card gborder">
+    <button class="tdlg__close" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="tdlg__media"><img class="tdlg__fill" id="tdlg-fill" src="" alt="" aria-hidden="true"><img id="tdlg-img" src="" alt=""></div>
+    <div class="tdlg__body">
+      <p class="fcard__label" id="tdlg-id"></p>
+      <h2 id="tdlg-title"></h2>
+      <p class="tcard__label"><span class="when-pre">Product · classified until Dec 15</span><span class="when-post">Product</span></p>
+      <p class="tdlg__product"><b class="redact redact--hi" id="tdlg-product"></b></p>
+      <p class="tdlg__pitch"><span class="redact" id="tdlg-pitch"></span></p>
+      <h3 class="tdlg__h">Members</h3>
+      <ul class="tdlg__members" id="tdlg-members"></ul>
+      <div class="tdlg__nav">
+        <button class="ghost" type="button" data-step="-1" aria-label="Previous team">←</button>
+        <span id="tdlg-count"></span>
+        <button class="ghost" type="button" data-step="1" aria-label="Next team">→</button>
+      </div>
+    </div>
+  </div>
+</dialog>
 
 <!-- ================= FOOTER ================= -->
 <footer class="footer">
@@ -141,6 +191,6 @@
 <!-- ================= BACK TO TOP ================= -->
 <button class="totop" id="totop" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg></button>
 
-<script src="assets/js/main.js?v=b8041e1c" defer></script>
+<script src="assets/js/main.js?v=c758517d" defer></script>
 </body>
 </html>

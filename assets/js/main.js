@@ -56,6 +56,51 @@
       ["How do I join the next cohort?", "Applications for the next bootcamp cohort are open. Use the \"Apply for the next cohort\" button in the About section to sign up."]
     ]}
   ];
+
+  // Cohort Teams page (teams.html). Photo paths are relative to assets/img/cohort/.
+  // Each member is [name, university, faculty, year]. Product and pitch show as redacted
+  // bars until CONFIG.eventStart (anyone reading this file can still see them).
+  const COHORT = { number: 8, season: "Fall 2026" };
+  const TEAMS = [
+    { name: "Team Hexa", photo: "teams/team-01.jpg", product: "Aero Command",
+      pitch: "Turns off-the-shelf drones into autonomous flood-rescue units.",
+      members: [
+        ["Tan Soon Seng", "Universiti Malaya", "Engineering", "Senior"],
+        ["Eugene Ang Soosay", "Universiti Malaya", "Engineering", "Senior"],
+        ["Teo Yan Khai", "Universiti Malaya", "Medicine", "Junior"],
+        ["Lee Jia Shern", "Universiti Malaya", "Science", "Sophomore"],
+        ["Tan Hui Shi", "Universiti Malaya", "Business and Economics", "Sophomore"],
+        ["Ong Zheng Xi", "Universiti Malaya", "Computer Science and IT", "Sophomore"]
+      ] },
+    { name: "Kumo Labs", photo: "teams/team-02.jpg", product: "Mochi",
+      pitch: "A study buddy that turns lecture slides into spaced-repetition quizzes.",
+      members: [["Member name", "Waseda University", "Commerce", "Junior"], ["Member name", "Waseda University", "Science and Engineering", "Sophomore"], ["Member name", "Keio University", "Economics", "Senior"], ["Member name", "Keio University", "Policy Management", "Junior"]] },
+    { name: "Team Torii", photo: "teams/team-03.jpg", product: "Nomad Desk",
+      pitch: "Finds quiet, laptop-friendly cafés near you in real time.",
+      members: [["Member name", "Sophia University", "Liberal Arts", "Senior"], ["Member name", "Sophia University", "Science and Technology", "Junior"], ["Member name", "Temple University Japan", "Business", "Sophomore"], ["Member name", "Temple University Japan", "Communication", "Junior"], ["Member name", "Sophia University", "Economics", "Freshman"]] },
+    { name: "Shift", photo: "teams/team-04.jpg", product: "ShiftMate",
+      pitch: "Shift scheduling for part-time student workers and the small shops that hire them.",
+      members: [["Member name", "The University of Tokyo", "Engineering", "Master's"], ["Member name", "The University of Tokyo", "Economics", "Senior"], ["Member name", "Hitotsubashi University", "Commerce", "Junior"], ["Member name", "Hitotsubashi University", "Law", "Sophomore"]] },
+    { name: "Team Sakura", photo: "teams/team-05.jpg", product: "Kaeru",
+      pitch: "Walks international students through ward-office paperwork, in English.",
+      members: [["Member name", "International Christian University", "Liberal Arts", "Senior"], ["Member name", "International Christian University", "Liberal Arts", "Junior"], ["Member name", "Meiji University", "Global Japanese Studies", "Sophomore"], ["Member name", "Meiji University", "Information and Communication", "Junior"], ["Member name", "Rikkyo University", "Business", "Sophomore"]] },
+    { name: "Ember", photo: "teams/team-06.jpg", product: "Loop",
+      pitch: "Lets students rent out the gear they rarely use to classmates nearby.",
+      members: [["Member name", "Tokyo Institute of Technology", "Engineering", "Junior"], ["Member name", "Tokyo Institute of Technology", "Computing", "Senior"], ["Member name", "Keio University", "Environment and Information Studies", "Sophomore"], ["Member name", "Waseda University", "Political Science", "Junior"]] }
+  ];
+  // One group photo per past cohort, oldest first. The last one starts open.
+  const PAST_COHORTS = [
+    { n: 1, season: "Spring 2023", photo: "past/cohort-01.jpg", caption: "Where it started: the first JVA bootcamp." },
+    { n: 2, season: "Fall 2023", photo: "past/cohort-02.jpg", caption: "Launch night at CIC Tokyo." },
+    { n: 3, season: "Spring 2024", photo: "past/cohort-03.jpg", caption: "Late-night demos and the first sold-out expo." },
+    { n: 4, season: "Fall 2024", photo: "past/cohort-04.jpg", caption: "Founders, mentors and investors at one table." },
+    { n: 5, season: "Spring 2025", photo: "past/cohort-05.jpg", caption: "The biggest Product Expo so far." },
+    { n: 6, season: "Fall 2025", photo: "past/cohort-06.jpg", caption: "A full room, on the stairs and off them." },
+    { n: 7, season: "Spring 2026", photo: "past/cohort-07.jpg", caption: "Seven cohorts launched. The eighth is next." }
+  ];
+  // Photos for the scrolling strip between the two sections (8 or more looks best).
+  const GALLERY = ["gallery/01.jpg", "gallery/02.jpg", "gallery/03.jpg", "gallery/04.jpg", "gallery/05.jpg", "gallery/06.jpg",
+    "gallery/07.jpg", "gallery/08.jpg", "gallery/09.jpg", "gallery/10.jpg", "gallery/11.jpg", "gallery/12.jpg"];
   /* =================================================== */
 
   const $ = (s, el = document) => el.querySelector(s);
@@ -384,17 +429,98 @@ void main() {
     go(0); play();
   }
 
-  /* ---------- startups marquee ---------- */
-  const widths = [118, 92, 136, 104, 126, 98];
-  const chip = (n, hidden) => `<span class="team"${hidden ? ' aria-hidden="true"' : ""}><span class="team__id">TEAM_${pad(n)}</span><span class="team__name" style="width:${widths[(n - 1) % widths.length]}px"></span><span class="team__note">Declassified Dec 15</span></span>`;
-  // two identical halves so the -50% keyframe loops seamlessly; only the first pass of row 1 is read out
-  const row = (order, readable) => {
-    const half = [...order, ...order];
-    return [...half, ...half].map((n, k) => chip(n, !readable || k >= order.length)).join("");
+  /* ---------- cohort teams page ---------- */
+  const IMG = "assets/img/cohort/";
+  const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
+
+  // product names stay redacted until the doors open; flips live if the page is open at 18:30
+  const untilLaunch = Date.parse(CONFIG.eventStart) - Date.now();
+  document.documentElement.classList.toggle("is-declassified", untilLaunch <= 0);
+  if (untilLaunch > 0 && untilLaunch < 864e5) setTimeout(() => document.documentElement.classList.add("is-declassified"), untilLaunch);
+
+  const teamGrid = $("#team-grid"), dlg = $("#team-dialog");
+  if (teamGrid) {
+    const schools = t => [...new Set(t.members.map(m => m[1]))].join(" · ");
+    teamGrid.innerHTML = TEAMS.map((t, i) => `
+      <article class="tcard" data-reveal="up" style="--d:${(i % 3) * .08}s">
+        <div class="tcard__media"><img src="${IMG}${esc(t.photo)}" alt="${esc(t.name)}" loading="lazy" decoding="async"><span class="tcard__id">TEAM_${pad(i + 1)}</span></div>
+        <div class="tcard__body">
+          <h3 class="tcard__name">${esc(t.name)}</h3>
+          <p class="tcard__label"><span class="when-pre">Product · classified</span><span class="when-post">Product</span></p>
+          <p class="tcard__product"><b class="redact redact--hi">${esc(t.product)}</b></p>
+          <p class="tcard__pitch"><span class="redact">${esc(t.pitch)}</span></p>
+          <div class="tcard__foot">
+            <span class="tcard__meta">${t.members.length} members · ${esc(schools(t))}</span>
+            <button class="tcard__open" type="button" data-team="${i}">View team ${arrow}</button>
+          </div>
+        </div>
+      </article>`).join("");
+
+    if (dlg && dlg.showModal) {
+      let cur = 0;
+      const fill = i => {
+        cur = (i + TEAMS.length) % TEAMS.length;
+        const t = TEAMS[cur];
+        $("#tdlg-img").src = $("#tdlg-fill").src = IMG + t.photo;
+        $("#tdlg-img").alt = t.name;
+        $("#tdlg-id").textContent = `TEAM_${pad(cur + 1)} · Cohort ${pad(COHORT.number)}`;
+        $("#tdlg-title").textContent = t.name;
+        $("#tdlg-product").textContent = t.product;
+        $("#tdlg-pitch").textContent = t.pitch;
+        $("#tdlg-members").innerHTML = t.members.map(([name, ...info]) =>
+          `<li><b>${esc(name)}</b><span>${info.filter(Boolean).map(esc).join(" · ")}</span></li>`).join("");
+        $("#tdlg-count").textContent = `${cur + 1} / ${TEAMS.length}`;
+        $(".tdlg__body", dlg).scrollTop = 0;
+      };
+      teamGrid.addEventListener("click", e => {
+        const b = e.target.closest("[data-team]");
+        if (b) { fill(+b.dataset.team); dlg.showModal(); }
+      });
+      dlg.addEventListener("click", e => {
+        if (e.target === dlg || e.target.closest(".tdlg__close")) dlg.close();
+        const step = e.target.closest("[data-step]");
+        if (step) fill(cur + Number(step.dataset.step));
+      });
+      dlg.addEventListener("keydown", e => {
+        if (e.key === "ArrowRight") fill(cur + 1);
+        if (e.key === "ArrowLeft") fill(cur - 1);
+      });
+    }
+  }
+
+  // photo strip: two identical halves so the -50% keyframe loops seamlessly
+  const strip = (el, list) => {
+    if (!el || !list.length) return;
+    el.innerHTML = [...list, ...list].map((src, k) =>
+      `<figure class="strip__photo"${k >= list.length ? ' aria-hidden="true"' : ""}><img src="${IMG}${esc(src)}" alt="" decoding="async"></figure>`).join("");
   };
-  const mq1 = $("#mq-1"), mq2 = $("#mq-2");
-  if (mq1) mq1.innerHTML = row([1, 2, 3, 4, 5, 6], true);
-  if (mq2) mq2.innerHTML = row([4, 6, 2, 5, 1, 3], false);
+  strip($("#strip-1"), GALLERY);
+  strip($("#strip-2"), [...GALLERY].reverse());
+
+  // past cohorts: hover, focus or tap a panel to open it
+  const arch = $("#archive-list");
+  if (arch) {
+    const last = PAST_COHORTS.length - 1;
+    arch.innerHTML = PAST_COHORTS.map((c, i) => `
+      <button class="arch__item${i === last ? " is-open" : ""}" type="button">
+        <img class="arch__img" src="${IMG}${esc(c.photo)}" alt="Cohort ${pad(c.n)}, ${esc(c.season)}" loading="lazy" decoding="async">
+        <span class="arch__shade"></span>
+        <span class="arch__tab" aria-hidden="true"><b>${pad(c.n)}</b>${esc(c.season)}</span>
+        <span class="arch__info">
+          <span class="arch__no">Cohort ${pad(c.n)}</span>
+          <span class="arch__title">${esc(c.season)}</span>
+          <span class="arch__cap">${esc(c.caption)}</span>
+        </span>
+      </button>`).join("");
+    const open = item => {
+      if (!item || item.classList.contains("is-open")) return;
+      $$(".arch__item", arch).forEach(b => b.classList.toggle("is-open", b === item));
+    };
+    const hover = matchMedia("(hover: hover)");
+    arch.addEventListener("mouseover", e => { if (hover.matches) open(e.target.closest(".arch__item")); });
+    arch.addEventListener("focusin", e => open(e.target.closest(".arch__item")));
+    arch.addEventListener("click", e => open(e.target.closest(".arch__item")));
+  }
 
   /* ---------- FAQ ---------- */
   const faqList = $("#faq-list");

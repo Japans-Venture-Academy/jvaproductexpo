@@ -9,7 +9,7 @@ index.html            home: hero + countdown, bootcamp story (rocket flight), su
                       sponsors, mentor/lecturer thanks, FAQ
 schedule.html         calendar timeline + speakers & judges
 venue.html            venue details, map, add-to-calendar
-teams.html            cohort teams + startup booth
+teams.html            cohort teams (grid + details), photo strip, past cohorts, startup booth
 assets/css/style.css  JVA brand tokens, layout, animations
 assets/js/main.js     behaviour + editable content (schedule, speakers, mentors, FAQ)
 assets/js/fx.js       home only: About flight scene
@@ -27,6 +27,9 @@ Most event data lives at the top of `assets/js/main.js`:
 | Speaker and judge carousel | `SPEAKERS` |
 | Mentor / lecturer thank-you marquee | `MENTORS`, `LECTURERS` |
 | FAQ (two columns) | `FAQ` |
+| Cohort Teams page: this year's teams, past cohorts, photo strip | `COHORT`, `TEAMS`, `PAST_COHORTS`, `GALLERY` |
+
+Cohort Teams photos live in `assets/img/cohort/`: `teams/` (one landscape group photo per team), `past/` (one group photo per past cohort) and `gallery/` (event photos for the scrolling strip, 8 or more). Paths in `main.js` are relative to that folder. Resize to about 1200px wide (720px for `gallery/`) before adding. Product names and pitches show as redacted bars until `CONFIG.eventStart`, but they are readable in `main.js`, so add anything that must stay secret on the day.
 
 Text lives in the HTML files:
 - Hero and bootcamp story: `index.html`. Each station in the About section is an `<article class="hud__card" data-world="...">`. `data-world` picks the 3D world drawn behind it: `globe`, `ringed`, `network`, `station`, `galaxy` or `star`.
