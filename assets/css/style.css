@@ -396,7 +396,7 @@ html.menu-open { overflow: hidden; }
 .chip[aria-pressed="false"] { opacity: .35; }
 .cal__summary { margin: 18px 0 22px; font-size: 15px; color: var(--ink-65); }
 .cal__summary span { font-size: 12px; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; color: #34d399; }
-.cal__grid { --r: 24px; --ppm: 3.3px; --gut: 78px; padding: 30px 18px 34px 0; }
+.cal__grid { --r: 24px; --ppm: 4px; --gut: 78px; padding: 30px 18px 34px 0; }
 .cal__inner { position: relative; margin-left: var(--gut); height: calc(var(--span, 210) * var(--ppm)); }
 .cal__line { position: absolute; left: 0; right: 0; top: calc(var(--t) * var(--ppm)); height: 1px; background: rgba(255, 255, 255, .09); }
 .cal__line.is-half { background: none; border-top: 1px dashed rgba(255, 255, 255, .05); }
@@ -414,10 +414,11 @@ html.menu-open { overflow: hidden; }
 .cal__time { font: 500 13px var(--mono); color: var(--ink-65); }
 .cal__title { font-size: 19px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; color: color-mix(in srgb, var(--c) 45%, #fff); }
 .cal__desc { margin-top: 2px; font-size: 14px; line-height: 1.55; color: var(--ink-65); }
-.cal__ev.is-short { gap: 0; justify-content: center; padding-block: 4px; }
-.cal__ev.is-short .cal__time { font-size: 11px; line-height: 1.2; }
-.cal__ev.is-short .cal__title { font-size: 14px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cal__ev.is-short .cal__desc { display: none; }
+/* sessions under 30 min: time, title and description on one line */
+.cal__ev.is-short { flex-direction: row; align-items: center; gap: 14px; padding-block: 0; }
+.cal__ev.is-short .cal__time { flex: none; font-size: 12px; line-height: 1.2; }
+.cal__ev.is-short .cal__title { flex: 0 1 auto; min-width: 0; font-size: 15px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal__ev.is-short .cal__desc { flex: 0 1 auto; min-width: 0; margin: 0; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cal__add { position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .08); transition: background .25s, transform .25s var(--ease); }
 .cal__add svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .cal__ev:hover .cal__add, .cal__ev:focus-visible .cal__add { background: var(--c); transform: scale(1.08); }
@@ -624,10 +625,12 @@ html.menu-open { overflow: hidden; }
   .eyebrow { font-size: 10px; letter-spacing: .28em; }
   .hero__actions { width: 100%; flex-direction: column; align-items: stretch; }
   .hero__actions .cta, .hero__actions .ghost { justify-content: center; }
-  .cal__grid { --ppm: 2.9px; --gut: 54px; padding-right: 10px; }
+  .cal__grid { --ppm: 4px; --gut: 54px; padding-right: 10px; }
   .cal__line span { right: calc(100% + 10px); font-size: 11px; }
   .cal__ev { padding: 10px 10px 36px 12px; }
-  .cal__ev.is-short { padding: 4px 36px 4px 12px; }
+  .cal__ev.is-short { gap: 10px; padding: 0 36px 0 12px; }
+  .cal__ev.is-short .cal__title { font-size: 14px; }
+  .cal__ev.is-short .cal__desc { display: none; }
   .cal__time { font-size: 10.5px; letter-spacing: -.02em; white-space: nowrap; }
   .cal__end span { right: 0; white-space: normal; letter-spacing: .18em; line-height: 1.6; }
   .cal__title { font-size: 16px; }
