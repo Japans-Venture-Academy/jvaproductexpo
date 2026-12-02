@@ -30,10 +30,28 @@
   ];
   const SCHEDULE_END = { time: "21:00", label: "Event ends · See you at the next launch" };
 
-  // Thank-you marquee. Replace the placeholders with real names.
-  // Each entry can be a plain name ("Jane Doe") or { name: "Jane Doe", org: "Acme" }.
-  const MENTORS = ["Name Surname", "Name Surname", "Name Surname", "Name Surname", "Name Surname", "Name Surname"];
-  const LECTURERS = ["Name Surname", "Name Surname", "Name Surname", "Name Surname", "Name Surname", "Name Surname"];
+  // Thank-you marquee. Each entry can be a plain name ("Jane Doe") or
+  // { name: "Jane Doe", url: "https://www.linkedin.com/in/...", org: "Acme" }.
+  // With a `url`, the name links to that profile in a new tab.
+  const MENTORS = [
+    { name: "Bibi Ishikawa", url: "https://www.linkedin.com/in/futaba-bibi-ishikawa/" },
+    { name: "Saurabh Kumar", url: "https://www.linkedin.com/in/saurabh-kumar-iitd/" },
+    { name: "Eric Jung", url: "https://www.linkedin.com/in/erichjung/" },
+    { name: "Chiho (Nishiguchi) Nelson", url: "https://www.linkedin.com/in/chiho-nishiguchi/" },
+    { name: "Shakhboz (Shaha) Khayrilloev", url: "https://www.linkedin.com/in/shakhboz-khayrilloev/" }
+  ];
+  const LECTURERS = [
+    { name: "Yuta Yoshimoto", url: "https://www.linkedin.com/in/yuta-yoshimoto-563428211/" },
+    { name: "Ashish Nair", url: "https://www.linkedin.com/in/ashish-nair-18474324/" },
+    { name: "Christine Bagarino", url: "https://www.linkedin.com/in/cbagarino/" },
+    { name: "Nobu Tanaka", url: "https://www.facebook.com/hironobu.tanachu" },
+    { name: "Jetha Chan" },
+    { name: "Veronica Lee", url: "https://www.linkedin.com/in/ACoAAB1uPgQB2Y3PVZkCMhmCDKZX41HXGPgJKUE" },
+    { name: "Ryuta Shibusawa", url: "https://www.linkedin.com/in/ryuta-shibusawa-japan/" },
+    { name: "Chio Ishikawa", url: "https://www.linkedin.com/in/chioishikawa-454421166/" },
+    { name: "Jonathan Tanemori", url: "https://www.linkedin.com/in/jonathantanemori/" },
+    { name: "Ryuto Thai", url: "https://www.linkedin.com/in/ryutothai/" }
+  ];
 
   const SPEAKERS = [
     { role: "Keynote speaker", tags: ["Keynote", "Opening"] },
@@ -335,7 +353,11 @@ void main() {
   /* ---------- mentors & lecturers marquee ---------- */
   const nameItem = (p, role, hidden) => {
     const o = typeof p === "string" ? { name: p } : p;
-    return `<span class="nm"${hidden ? ' aria-hidden="true"' : ""}><i>${esc(role)}</i>${esc(o.name)}${o.org ? `<small>${esc(o.org)}</small>` : ""}</span>`;
+    const body = `<i>${esc(role)}</i><span class="nm__name">${esc(o.name)}</span>${o.org ? `<small>${esc(o.org)}</small>` : ""}`;
+    const aria = hidden ? ' aria-hidden="true"' : "";
+    if (!o.url) return `<span class="nm"${aria}>${body}</span>`;
+    // The repeated copies that keep the loop seamless stay out of the tab order.
+    return `<a class="nm nm--link" href="${esc(o.url)}" target="_blank" rel="noopener noreferrer"${aria}${hidden ? ' tabindex="-1"' : ""}>${body}</a>`;
   };
   const nameRow = (list, role) => {
     if (!list.length) return "";

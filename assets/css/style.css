@@ -514,10 +514,14 @@ html.menu-open { overflow: hidden; }
 .names__row { overflow: hidden; border-top: 1px solid var(--line); }
 .names__row:last-child { border-bottom: 1px solid var(--line); }
 .names__inner { display: flex; width: max-content; }
-.names:hover .names__inner { animation-play-state: paused; }
+.names:hover .names__inner, .names:focus-within .names__inner { animation-play-state: paused; }
 .nm { display: inline-flex; align-items: baseline; gap: 12px; padding: 26px 34px; font-size: clamp(18px, 2vw, 24px); font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-65); white-space: nowrap; position: relative; transition: color .25s; }
 .nm::after { content: ""; position: absolute; right: -3px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--red); opacity: .7; }
 .nm:hover { color: #fff; }
+.nm--link { text-decoration: none; }
+.nm--link:hover, .nm--link:focus-visible { color: #fff; }
+.nm--link:hover .nm__name, .nm--link:focus-visible .nm__name { text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.nm--link:focus-visible { outline-offset: -4px; }
 .nm i { font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: .35em; color: var(--red-text); }
 .nm small { font-size: 13px; letter-spacing: .08em; text-transform: none; color: var(--ink-40); }
 
