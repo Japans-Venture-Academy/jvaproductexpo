@@ -6,7 +6,7 @@
   const CONFIG = {
     lumaUrl: "https://luma.com/rqb2cl1r?tk=0NfTob",            // the Register buttons in the HTML link here too
     eventDate: "2026-12-15",                                    // all times below are JST (+09:00)
-    eventStart: "2026-12-15T18:30:00+09:00",
+    eventStart: "2026-12-15T18:45:00+09:00",                   // doors open; the program starts at 19:00
     eventEnd: "2026-12-15T21:00:00+09:00",
     contactEmail: "japansventureacademy@gmail.com",
     sponsorEmail: "partnerships.jva@gmail.com",
@@ -14,19 +14,22 @@
     rotatingWords: ["founders", "builders", "investors", "coaches", "students", "dreamers"]
   };
 
-  // Calendar timeline. `lane` 0 = main program column, 1 = side column (runs in parallel).
+  // Calendar timeline, written for guests: only what they see or take part in, not staff tasks.
+  // `lane` 0 = main program column, 1 = side column (runs in parallel; add a second entry to `lanes` to use it).
   const CATEGORIES = {
     checkin: { label: "Check-in", color: "#f59e0b" },
-    showcase: { label: "Showcase", color: "#ff1a1a" },
-    network: { label: "Networking", color: "#3b82f6" },
-    booth: { label: "Startup Booth", color: "#10b981" }
+    stage: { label: "On stage", color: "#ff1a1a" },
+    invest: { label: "Invest", color: "#10b981" },
+    network: { label: "Networking & booths", color: "#3b82f6" }
   };
-  const TIMELINE = { from: "18:00", to: "21:30", lanes: [[0, .64], [.64, .36]] };
+  const TIMELINE = { from: "18:30", to: "21:15", lanes: [[0, 1]] };
   const SCHEDULE = [
-    { start: "18:30", end: "18:45", title: "Registration", desc: "Doors open. Check in and grab a drink.", cat: "checkin", lane: 0 },
-    { start: "18:45", end: "19:50", title: "Opening & product showcase", desc: "Opening and the Fall 2026 cohort product showcase.", cat: "showcase", lane: 0 },
-    { start: "19:50", end: "21:00", title: "Networking", desc: "Meet the founders, coaches, investors and guests.", cat: "network", lane: 0 },
-    { start: "18:30", end: "21:00", title: "Startup Booth", desc: "Running all evening. Find an internship or your next role here!", cat: "booth", lane: 1 }
+    { start: "18:45", end: "19:00", title: "Doors open", desc: "Check in at reception and find a seat.", cat: "checkin" },
+    { start: "19:00", end: "19:15", title: "Opening", desc: "Welcome, then a quick intro to JVA, the venue and tonight's startups.", cat: "stage" },
+    { start: "19:15", end: "20:00", title: "Startup pitches", desc: "Five teams take the stage: a 3-minute pitch and 5 minutes of Q&A each.", cat: "stage" },
+    { start: "20:00", end: "20:10", title: "Invest in startups", desc: "Back the startups you believe in.", cat: "invest" },
+    { start: "20:10", end: "20:50", title: "Networking & startup booths", desc: "Meet the founders, investors and guests, and explore the startup booths. Looking for an internship or your next role? Ask at the booths.", cat: "network" },
+    { start: "20:50", end: "21:00", title: "Results & closing", desc: "Award results, closing remarks and a group photo.", cat: "stage" }
   ];
   const SCHEDULE_END = { time: "21:00", label: "Event ends · See you at the next launch" };
 
@@ -68,8 +71,8 @@
       ["What language is the event in?", "The event is hosted in English."]
     ]},
     { group: "On the day", items: [
-      ["What time should I arrive?", "Registration opens at 18:30 and the program starts at 18:45. Networking begins at 19:50 if you can only make it later."],
-      ["Are startups hiring?", "Yes. The Startup Booth runs from 18:30 to 21:00. Come find an internship or your next role."],
+      ["What time should I arrive?", "Doors open at 18:45 and the program starts at 19:00, with startup pitches from 19:15. Running late? Networking and the startup booths start at 20:10, and results are announced at 20:50."],
+      ["Are startups hiring?", "Yes. Visit the startup booths during networking, 20:10 to 20:50, to find an internship or your next role."],
       ["How can my company sponsor or exhibit?", "Email the JVA partnerships team and we'll get back to you with the sponsor options."],
       ["How do I join the next cohort?", "Applications for the next bootcamp cohort are open. Use the \"Apply for the next cohort\" button in the About section to sign up."]
     ]}

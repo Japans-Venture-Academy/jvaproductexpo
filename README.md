@@ -1,6 +1,6 @@
 # JVA Startup Product Expo 2026
 
-Event site for the Japan's Venture Academy 8th Cohort Product Expo: Tue, Dec 15, 2026, 18:30–21:00 JST at Sakura Deeptech Shibuya.
+Event site for the Japan's Venture Academy 8th Cohort Product Expo: Tue, Dec 15, 2026, doors 18:45, program 19:00–21:00 JST at Sakura Deeptech Shibuya.
 
 Plain static HTML, CSS and JavaScript. There is no build step and no dependencies.
 
