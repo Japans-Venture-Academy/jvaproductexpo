@@ -287,9 +287,12 @@ html.menu-open { overflow: hidden; }
    ========================================================= */
 .about { position: relative; }
 .about__track { position: relative; height: calc(100vh + var(--n, 6) * 70vh); }
-.about__bg { position: sticky; top: 0; z-index: 0; height: 100vh; margin-bottom: -100vh; pointer-events: none; }
+/* The canvas and the content are both 100vh sticky layers that start at the top of the track, so both let go
+   together when the track ends. (A negative margin on the canvas instead kept it pinned for another screen,
+   frozen over the next sections.) */
+.about__bg { position: sticky; top: 0; z-index: 0; height: 100vh; pointer-events: none; }
 .space { display: block; width: 100%; height: 100%; }
-.about__sticky { position: sticky; top: 0; z-index: 1; height: 100vh; width: min(1240px, 100% - 48px); margin-inline: auto; padding-top: var(--nav-h);
+.about__sticky { position: sticky; top: 0; z-index: 1; height: 100vh; width: min(1240px, 100% - 48px); margin: -100vh auto 0; padding-top: var(--nav-h);
   display: grid; grid-template-columns: minmax(0, 36%) 1fr minmax(0, 31%); align-items: center; perspective: 1400px; }
 .term { grid-column: 1; }
 .hud { grid-column: 3; position: relative; height: min(600px, calc(100vh - var(--nav-h) - 48px)); }
