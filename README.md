@@ -7,11 +7,11 @@ Plain static HTML, CSS and JavaScript. There is no build step and no dependencie
 ```
 index.html            home: hero + countdown, bootcamp story (rocket flight), supported by,
                       sponsors, mentor/lecturer thanks, FAQ
-schedule.html         calendar timeline + speakers & judges
+schedule.html         calendar timeline + judges
 venue.html            venue details, map, add-to-calendar
 teams.html            cohort teams + startup booth
 assets/css/style.css  JVA brand tokens, layout, animations
-assets/js/main.js     behaviour + editable content (schedule, speakers, mentors, FAQ)
+assets/js/main.js     behaviour + editable content (schedule, judges, mentors, FAQ)
 assets/js/fx.js       home only: About flight scene
 assets/img/           JVA logo, Shibuya City / Shibuya Startup Support logos, favicons
 ```
@@ -24,7 +24,7 @@ Most event data lives at the top of `assets/js/main.js`:
 | --- | --- |
 | Luma URL, start and end time, contact emails, venue | `CONFIG` |
 | Calendar timeline sessions, colours and time range | `SCHEDULE`, `CATEGORIES`, `TIMELINE` |
-| Speaker and judge carousel | `SPEAKERS` |
+| Judges carousel | `JUDGES` |
 | Mentor / lecturer thank-you marquee | `MENTORS`, `LECTURERS` |
 | FAQ (two columns) | `FAQ` |
 

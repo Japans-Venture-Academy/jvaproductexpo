@@ -56,8 +56,8 @@
     { name: "Ryuto Thai", url: "https://www.linkedin.com/in/ryutothai/", org: "Amazon" }
   ];
 
-  const SPEAKERS = [
-    { role: "Keynote speaker", tags: ["Keynote", "Opening"] },
+  // Judges carousel on the schedule page. Names are hidden until the lineup is announced.
+  const JUDGES = [
     { role: "Judge", tags: ["Judging", "Founder"] },
     { role: "Judge", tags: ["Judging", "Investor"] },
     { role: "Judge", tags: ["Judging", "Coach"] }
@@ -376,21 +376,21 @@ void main() {
   paceNames();
   if (document.fonts) document.fonts.ready.then(paceNames);
 
-  /* ---------- speakers carousel ---------- */
+  /* ---------- judges carousel ---------- */
   const SIL = '<svg viewBox="0 0 200 220" aria-hidden="true"><circle cx="100" cy="78" r="44"/><path d="M14 220c0-52 38-92 86-92s86 40 86 92z"/></svg>';
   const ctrack = $("#carousel-track"), dotsEl = $("#carousel-dots"), carousel = $("#carousel");
   if (ctrack) {
-    ctrack.innerHTML = SPEAKERS.map((p, i) => `
-      <article class="slide" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${SPEAKERS.length}">
+    ctrack.innerHTML = JUDGES.map((p, i) => `
+      <article class="slide" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${JUDGES.length}">
         <div class="slide__avatar">${SIL}<span class="q" aria-hidden="true">?</span></div>
         <div>
           <p class="slide__role">${esc(p.role)}</p>
           <h3 class="slide__name"><span class="redact" aria-hidden="true"></span><span class="sr-only">To be announced</span></h3>
-          <p class="slide__text">To be announced. The lineup reveal is coming soon. Follow JVA on Instagram so you don't miss the announcement.</p>
+          <p class="slide__text">To be announced. We'll reveal the judges soon. Follow JVA on Instagram so you don't miss the announcement.</p>
           <div class="slide__tags">${p.tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>
         </div>
       </article>`).join("");
-    dotsEl.innerHTML = SPEAKERS.map((p, i) => `<button type="button" role="tab" aria-label="Show slide ${i + 1}: ${esc(p.role)}" aria-selected="${i === 0}"></button>`).join("");
+    dotsEl.innerHTML = JUDGES.map((p, i) => `<button type="button" role="tab" aria-label="Show slide ${i + 1}: ${esc(p.role)}" aria-selected="${i === 0}"></button>`).join("");
     const slides = $$(".slide", ctrack), dots = $$("button", dotsEl);
     let cur = 0, timer = null;
     const go = n => {
