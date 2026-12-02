@@ -50,7 +50,7 @@
     { name: "Ryuta Shibusawa", url: "https://www.linkedin.com/in/ryuta-shibusawa-japan/" },
     { name: "Chio Ishikawa", url: "https://www.linkedin.com/in/chioishikawa-454421166/" },
     { name: "Jonathan Tanemori", url: "https://www.linkedin.com/in/jonathantanemori/" },
-    { name: "Ryuto Thai", url: "https://www.linkedin.com/in/ryutothai/" }
+    { name: "Ryuto Thai", url: "https://www.linkedin.com/in/ryutothai/", org: "Amazon" }
   ];
 
   const SPEAKERS = [
