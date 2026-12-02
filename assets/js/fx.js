@@ -553,66 +553,138 @@
 })();
 
 /* =====================================================================
-   HERO TITLE: the "oo" in Bootcamp close up into two planets, a rocket
-   hops from the left one to the right one, then they open back into
-   letters. Plays as soon as the hero shows, then again every few minutes.
+   HERO TITLE: the real "oo" in Bootcamp fill in and become two planets,
+   a rocket hops from the left one to the right one, then they open back
+   into letters. Plays as soon as the hero shows, then every few minutes.
+   The letters stay real text; the planets are drawn over them at the
+   size and place the font actually renders them, measured on the page.
    ===================================================================== */
 (() => {
   "use strict";
   const REPEAT = 5 * 60;          // seconds between plays; a play that falls due off screen waits until the title is back in view
-  const svg = document.querySelector(".oo__svg");
-  if (!svg || matchMedia("(prefers-reduced-motion: reduce)").matches) return;   // resting state is the plain letters
+  const oo = document.querySelector(".hero__title .oo");
+  const text = oo && oo.firstChild;
+  const probe = document.createElement("canvas").getContext("2d");
+  if (!oo || !text || text.nodeType !== 3 || text.length < 2 || !probe || !("actualBoundingBoxAscent" in probe.measureText("o"))
+    || matchMedia("(prefers-reduced-motion: reduce)").matches) return;   // the plain letters stay as they are
+  const grad = oo.closest(".grad") || oo.parentElement;
+
+  // The planet artwork is drawn around (57, 50) and (173, 50) with radius 53; layout() maps it onto each measured letter.
+  const R0 = 53, C0 = [57, 173], Y0 = 50;
+  const DOTS = [5.5, 4.8, 4.1, 3.4, 2.8, 2.2];
+  const art = (i, inner) => `<g class="oo__art" data-i="${i}">${inner}</g>`;
+  oo.insertAdjacentHTML("beforeend", `<span class="oo__base" aria-hidden="true"></span><svg class="oo__svg" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="oo-text" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff9466"/><stop offset=".5" stop-color="#ff4d3a"/><stop offset="1" stop-color="#ff2a2a"/></linearGradient>
+      <radialGradient id="oo-p1" cx="34%" cy="30%" r="78%"><stop offset="0" stop-color="#ffd6bf"/><stop offset=".38" stop-color="#ff8a5e"/><stop offset="1" stop-color="#b8200f"/></radialGradient>
+      <radialGradient id="oo-p2" cx="34%" cy="30%" r="78%"><stop offset="0" stop-color="#ffc4ac"/><stop offset=".4" stop-color="#ff6646"/><stop offset="1" stop-color="#9c140a"/></radialGradient>
+      <clipPath id="oo-c1"><circle cx="57" cy="50" r="53"/></clipPath>
+    </defs>
+    <!-- flight layer sits behind both planets, so the rocket rises out of the left one and sinks into the right one -->
+    <path class="oo__arc"/>
+    <g class="oo__trail">${DOTS.map((r, k) => `<circle fill="${["#ffd9b0", "#ffb070", "#ff8a50", "#ff5a3a", "#ff3a2a", "#ff2a2a"][k]}"/>`).join("")}</g>
+    <g class="oo__rocket"><g transform="scale(1.05)">
+      <path class="oo__flame" d="M-12,-3.2 L-25,0 L-12,3.2 Z" fill="#ffb36b"/>
+      <path d="M-6,-5 L-15,-11.5 L-12,-4 Z M-6,5 L-15,11.5 L-12,4 Z" fill="#ff4d3a"/>
+      <path d="M18,0 C12,-7.5 -5,-7.5 -12,-5.2 L-12,5.2 C-5,7.5 12,7.5 18,0 Z" fill="#fff"/>
+      <circle cx="4" cy="0" r="2.7" fill="#2a0c10"/>
+    </g></g>
+    <!-- o #1: a banded gas giant -->
+    <g class="oo__planet">
+      <circle class="oo__fill" fill="url(#oo-text)"/>
+      <g class="oo__shade">${art(0, `
+        <circle cx="57" cy="50" r="53" fill="url(#oo-p1)"/>
+        <g clip-path="url(#oo-c1)">
+          <path d="M0,22 Q57,14 114,22 L114,31 Q57,24 0,31 Z" fill="#fff" fill-opacity=".16"/>
+          <path d="M0,44 Q57,38 114,44 L114,53 Q57,47 0,53 Z" fill="#7a1206" fill-opacity=".22"/>
+          <path d="M0,64 Q57,58 114,64 L114,70 Q57,65 0,70 Z" fill="#fff" fill-opacity=".1"/>
+          <path d="M0,80 Q57,75 114,80 L114,88 Q57,83 0,88 Z" fill="#7a1206" fill-opacity=".2"/>
+          <ellipse class="oo__storm" cx="40" cy="58" rx="9" ry="5" fill="#8a1608" fill-opacity=".45"/>
+        </g>`)}</g>
+      <circle class="oo__flash" fill="#fff"/>
+    </g>
+    <!-- o #2: a ringed planet (back half of the ring, planet, front half) -->
+    <g class="oo__planet">
+      ${art(1, `<g class="oo__ring"><ellipse cx="173" cy="50" rx="62" ry="13" fill="none" stroke="#ffb48e" stroke-opacity=".55" stroke-width="5"/></g>`)}
+      <circle class="oo__fill" fill="url(#oo-text)"/>
+      <g class="oo__shade">${art(1, `<circle cx="173" cy="50" r="53" fill="url(#oo-p2)"/>`)}</g>
+      ${art(1, `<g class="oo__ring" fill="none"><path d="M111,50 A62,13 0 0 0 235,50" stroke="#ffd2b8" stroke-width="5"/><path d="M119,50 A54,9.5 0 0 0 227,50" stroke="#7a1008" stroke-opacity=".45" stroke-width="1.6"/></g>`)}
+      <circle class="oo__flash" fill="#fff"/>
+    </g>
+    <circle class="oo__ripple"/>
+  </svg>`);
+
+  const base = oo.querySelector(".oo__base"), svg = oo.querySelector(".oo__svg");
   const qa = s => [...svg.querySelectorAll(s)];
-  const holes = qa(".oo__hole"), shades = qa(".oo__shade"), rings = qa(".oo__ring"), planets = qa(".oo__planet"), flashes = qa(".oo__flash");
+  const fills = qa(".oo__fill"), shades = qa(".oo__shade"), rings = qa(".oo__ring"), planets = qa(".oo__planet"), flashes = qa(".oo__flash");
   const arc = svg.querySelector(".oo__arc"), rocket = svg.querySelector(".oo__rocket"), flame = svg.querySelector(".oo__flame");
   const dots = qa(".oo__trail circle"), ripple = svg.querySelector(".oo__ripple"), storm = svg.querySelector(".oo__storm");
-  const C = [[57, 50], [173, 50]];
-  const L = arc.getTotalLength();
-  arc.style.strokeDasharray = L;
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const seg = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
   const out3 = t => 1 - (1 - t) ** 3, in2 = t => t * t, bump = t => Math.sin(Math.PI * t);
   const inOut = t => (t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
   const around = ([x, y], k, extra = "") => `${extra} translate(${x} ${y}) scale(${k.toFixed(4)}) translate(${-x} ${-y})`;
   const op = (el, v) => { el.style.opacity = v.toFixed(3); };
+
+  /* measure the two rendered "o"s: centre and radius of each letter's ink, in px from the .oo box */
+  let G = null, L = 1;
+  const layout = () => {
+    const cs = getComputedStyle(oo);
+    probe.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const m = probe.measureText("o");
+    const box = oo.getBoundingClientRect(), g = grad.getBoundingClientRect();
+    if (!box.width || !m.actualBoundingBoxAscent) return;
+    const baseline = base.getBoundingClientRect().bottom - box.top;   // a zero-size inline-block sits on the baseline
+    const range = document.createRange();
+    const xs = [0, 1].map(i => {
+      range.setStart(text, i); range.setEnd(text, i + 1);
+      return range.getBoundingClientRect().left - box.left + (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2;
+    });
+    const w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+    const R = Math.max(w, h) / 2 + 1, cy = baseline - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2, k = R / R0;
+    G = { c: xs.map(x => [x, cy]), R, k };
+    const x0 = xs[0] - 2 * R, y0 = cy - 2.6 * R, W = xs[1] - xs[0] + 4 * R, H = 4.4 * R;   // room for the arc, the ring and the ripple
+    Object.assign(svg.style, { left: `${x0}px`, top: `${y0}px`, width: `${W}px`, height: `${H}px` });
+    svg.setAttribute("viewBox", `${x0} ${y0} ${W} ${H}`);
+    const lg = svg.querySelector("#oo-text");
+    lg.setAttribute("x1", (g.left - box.left).toFixed(1)); lg.setAttribute("x2", (g.right - box.left).toFixed(1));
+    qa(".oo__art").forEach(a => { const i = +a.dataset.i; a.setAttribute("transform", `translate(${xs[i]} ${cy}) scale(${k}) translate(${-C0[i]} ${-Y0})`); });
+    [...fills, ...flashes].forEach((c, j) => { c.setAttribute("cx", xs[j % 2]); c.setAttribute("cy", cy); });
+    flashes.forEach(f => f.setAttribute("r", R));
+    ripple.setAttribute("cx", xs[1]); ripple.setAttribute("cy", cy); ripple.style.strokeWidth = 3 * k;
+    dots.forEach((d, j) => d.setAttribute("r", DOTS[j] * k));
+    const d = xs[1] - xs[0];
+    arc.setAttribute("d", `M${xs[0]},${cy} C${xs[0] + .2 * d},${cy - 2.1 * R} ${xs[1] - .2 * d},${cy - 2.1 * R} ${xs[1]},${cy}`);
+    arc.style.strokeWidth = 2 * k;
+    L = arc.getTotalLength(); arc.style.strokeDasharray = L;
+  };
   const at = p => arc.getPointAtLength(clamp(p, 0, 1) * L);
 
-  // the letters use the same gradient as the CSS text around them
-  const syncGradient = () => {
-    const box = svg.parentElement.getBoundingClientRect(), g = svg.closest(".grad").getBoundingClientRect();
-    if (!box.height) return;
-    const k = 100 / box.height, lg = svg.querySelector("#oo-text");
-    lg.setAttribute("x1", ((g.left - box.left) * k).toFixed(1));
-    lg.setAttribute("x2", ((g.right - box.left) * k).toFixed(1));
-  };
-  syncGradient();
-  addEventListener("resize", syncGradient);
-  if (document.fonts) document.fonts.ready.then(syncGradient);
-
   /* one play, as a pure function of t (seconds):
-     0.6 holes close · 1.1 shading in · 1.7 ring in · 2.7 launch · 4.0 landing · 5.3 ring out · 5.5 shading out · 5.9 holes open · 6.8 done */
+     0.6 letters fill in · 1.1 shading in · 1.7 ring in · 2.7 launch · 4.0 landing · 5.3 ring out · 5.5 shading out · 5.9 letters open · 6.8 done */
   const H = 2.7, F = 1.3, END = 6.8;
   const render = t => {
+    if (!G) return;
     const u = t - H, land = seg(u, F, F + .6);
-    holes.forEach((h, i) => {
+    fills.forEach((f, i) => {
       const k = in2(seg(t, .6 + i * .15, 1.2 + i * .15)) * (1 - out3(seg(t, 5.9 + i * .15, 6.5 + i * .15)));
-      h.setAttribute("rx", (23 * (1 - k)).toFixed(2)); h.setAttribute("ry", (28 * (1 - k)).toFixed(2));
+      f.setAttribute("r", (G.R * k).toFixed(2)); op(f, k > 0 ? 1 : 0);
     });
     planets.forEach((pl, i) => {
       op(shades[i], seg(t, 1.1 + i * .15, 1.8 + i * .15) * (1 - seg(t, 5.5 + i * .15, 6.1 + i * .15)));
       const k = 1 + .07 * bump(seg(t, 1.1 + i * .15, 1.8 + i * .15)) + .05 * bump(seg(t, 5.9 + i * .15, 6.5 + i * .15))
         + (i ? .05 * bump(seg(u, F, F + .35)) : 0);
-      pl.setAttribute("transform", around(C[i], k));
+      pl.setAttribute("transform", around(G.c[i], k));
     });
     const r = out3(seg(t, 1.7, 2.4)) * (1 - in2(seg(t, 5.3, 5.8)));
-    rings.forEach(g => { op(g, r); g.setAttribute("transform", around(C[1], .55 + .45 * r, "rotate(-20 173 50)")); });
+    rings.forEach(g => { op(g, r); g.setAttribute("transform", around([C0[1], Y0], .55 + .45 * r, "rotate(-22 173 50)")); });
 
     // rocket: rises out of the left planet, low arc, sinks into the right one
     const flying = u > 0 && u < F, p = inOut(seg(u, 0, F));
     const a = at(p), b = at(Math.min(1, p + .005)), b0 = at(Math.max(0, p - .005));
     const ang = Math.atan2(p < .995 ? b.y - a.y : a.y - b0.y, p < .995 ? b.x - a.x : a.x - b0.x) * 180 / Math.PI;
     op(rocket, flying ? 1 : 0);
-    rocket.setAttribute("transform", `translate(${a.x.toFixed(1)} ${a.y.toFixed(1)}) rotate(${ang.toFixed(1)})`);
+    rocket.setAttribute("transform", `translate(${a.x.toFixed(1)} ${a.y.toFixed(1)}) rotate(${ang.toFixed(1)}) scale(${G.k.toFixed(4)})`);
     flame.setAttribute("transform", `scale(${(1 + .25 * Math.sin(u * 60)).toFixed(2)} 1)`);
     dots.forEach((d, k) => {
       const lag = (k + 1) * .04, pk = inOut(seg(u - lag, 0, F)), q = at(pk);
@@ -624,7 +696,7 @@
     op(flashes[0], u > 0 && u < .45 ? .22 * (1 - seg(u, 0, .45)) : 0);
     op(flashes[1], u >= F ? .28 * (1 - seg(u, F, F + .5)) : 0);
     op(ripple, u >= F ? .55 * (1 - land) : 0);
-    ripple.setAttribute("r", (53 + 28 * out3(land)).toFixed(1));
+    ripple.setAttribute("r", (G.R * (1 + .53 * out3(land))).toFixed(1));
     storm.setAttribute("cx", (20 + (t * 9) % 80).toFixed(1));
   };
 
@@ -643,10 +715,16 @@
   const tryPlay = () => {
     if (!ready || !visible()) return;
     if (playing) resume();
-    else if (performance.now() >= nextDue) { playing = true; elapsed = 0; resume(); }
+    else if (performance.now() >= nextDue) { layout(); playing = true; elapsed = 0; resume(); }
   };
   const schedule = () => { nextDue = performance.now() + REPEAT * 1000; clearTimeout(timer); timer = setTimeout(tryPlay, REPEAT * 1000 + 50); };
-  if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; onScreen ? tryPlay() : pause(); }).observe(svg);
+  // re-measure when the web font arrives or the layout changes
+  let relayoutTimer = 0;
+  const relayout = () => { clearTimeout(relayoutTimer); relayoutTimer = setTimeout(() => { layout(); render(playing ? elapsed : END); }, 120); };
+  addEventListener("resize", relayout);
+  if (document.fonts) { document.fonts.ready.then(relayout); document.fonts.addEventListener("loadingdone", relayout); }
+  layout(); render(END);
+  if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; onScreen ? tryPlay() : pause(); }).observe(oo);
   else onScreen = true;
   document.addEventListener("visibilitychange", () => (document.hidden ? pause() : tryPlay()));
   // first play once the preloader has lifted and the hero has faded in

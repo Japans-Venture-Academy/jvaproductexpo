@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&amp;display=swap">
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@401,501&amp;display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=3aa1a02c">
+<link rel="stylesheet" href="assets/css/style.css?v=9528c881">
 <noscript><style>.preloader{display:none}[data-reveal]{opacity:1!important;transform:none!important}.nav,.scroll-hint{opacity:1!important}</style></noscript>
 </head>
 <body class="is-expo">
@@ -52,18 +52,23 @@
     </a>
     <nav aria-label="Primary">
       <ul class="nav__links">
-        <li><a href="./#about">Bootcamp</a></li>
+        <li class="nav__drop">
+          <a class="nav__droplink" href="./" data-section="bootcamp">Bootcamp</a>
+          <div class="nav__panel" id="boot-menu">
+            <a href="./#about"><b>About</b><small>Start here: the three-month program</small></a>
+            <a href="./#mentors"><b>Mentors &amp; lecturers</b><small>The people guiding the cohort</small></a>
+            <a href="./#apply"><b>How to apply</b><small>Application, interview, results</small></a>
+          </div>
+        </li>
         <li class="nav__drop">
           <a class="nav__droplink is-active" href="expo.html" aria-current="page">Product Expo</a>
-          <button class="nav__droptoggle" type="button" aria-expanded="false" aria-controls="expo-menu" aria-label="Show the Product Expo pages" data-drop="menu"><svg class="nav__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-          <div class="nav__panel" id="expo-menu" hidden>
+          <div class="nav__panel" id="expo-menu">
             <a href="expo.html" class="is-current" aria-current="page"><b>Overview</b><small>The bootcamp's finale night</small></a>
-            <a href="schedule.html"><b>Schedule</b><small>Run of show · 18:45–21:00</small></a>
+            <a href="schedule.html"><b>Schedule</b><small>Timeline · 18:45–21:00</small></a>
             <a href="venue.html"><b>Venue</b><small>Sakura Deeptech Shibuya</small></a>
             <a href="teams.html"><b>Cohort Teams</b><small>Who's pitching on the night</small></a>
             <a href="schedule.html#judges"><b>Judges</b><small>Who's judging the pitches</small></a>
             <a href="teams.html#booth"><b>Startup booths</b><small>During networking · 20:10–20:50</small></a>
-            <div class="nav__panelfoot"><span>Tue, Dec 15 · 18:45–21:00</span><a href="https://luma.com/rqb2cl1r?tk=0NfTob" target="_blank" rel="noopener">Register →</a></div>
           </div>
         </li>
         <li><a href="./#sponsors">Sponsors</a></li>
@@ -77,7 +82,17 @@
   </div>
   <div class="nav__mobile" id="mobile-menu" hidden>
     <ul>
-        <li><a href="./#about">Bootcamp</a></li>
+        <li class="nav__group">
+          <div class="nav__grouprow">
+            <a href="./">Bootcamp</a>
+            <button class="nav__groupbtn" type="button" aria-expanded="false" aria-controls="m-boot-menu" aria-label="Show the Bootcamp sections" data-drop="accordion"><svg class="nav__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          </div>
+          <ul class="nav__sub" id="m-boot-menu" hidden>
+            <li><a href="./#about">About</a></li>
+            <li><a href="./#mentors">Mentors &amp; lecturers</a></li>
+            <li><a href="./#apply">How to apply</a></li>
+          </ul>
+        </li>
         <li class="nav__group">
           <div class="nav__grouprow">
             <a href="expo.html" class="is-active" aria-current="page">Product Expo</a>
@@ -136,7 +151,46 @@
   <div class="scroll-hint" aria-hidden="true"><span>Scroll</span><i></i></div>
 </section>
 
-<div class="divider" aria-hidden="true"><i></i><b></b><span class="divider__star"></span><b></b><i></i></div>
+<!-- ================= THE NIGHT AT A GLANCE: one card per page, each opening the details ================= -->
+<section class="section section--tight" id="overview" aria-label="The night at a glance">
+  <div class="wrap">
+    <div class="xsum">
+      <article class="xsum__run gborder" data-reveal="left">
+        <span class="blob blob--bl" aria-hidden="true"></span>
+        <p class="fcard__label">Schedule</p>
+        <h3>Timeline</h3>
+        <ol id="expo-run"></ol>
+        <a class="ghost" href="schedule.html">Full schedule</a>
+      </article>
+      <div class="xsum__side">
+        <article class="xsum__card gborder" data-reveal="right">
+          <p class="fcard__label">Venue</p>
+          <h3>Sakura Deeptech Shibuya</h3>
+          <p>Shibuya, Tokyo. Doors open at 18:45, the program starts at 19:00 and ends at 21:00.</p>
+          <a class="ghost" href="venue.html">Map &amp; directions</a>
+        </article>
+        <article class="xsum__card gborder" data-reveal="right" style="--d:.06s">
+          <p class="fcard__label">Cohort 08</p>
+          <h3>Cohort teams</h3>
+          <p>Five teams take the stage: a 3-minute pitch and 5 minutes of Q&amp;A each. Their products get declassified on the night.</p>
+          <a class="ghost" href="teams.html">Meet the teams</a>
+        </article>
+        <article class="xsum__card gborder" data-reveal="right" style="--d:.12s">
+          <p class="fcard__label">On stage</p>
+          <h3>Judges</h3>
+          <p>The founders, investors and coaches judging the pitches and deciding the awards. Judges will be announced soon.</p>
+          <a class="ghost" href="schedule.html#judges">See the judges</a>
+        </article>
+        <article class="xsum__card gborder" data-reveal="right" style="--d:.18s">
+          <p class="fcard__label">20:10–20:50</p>
+          <h3>Startup booths</h3>
+          <p>Startups are hiring. Find an internship or your first startup role.</p>
+          <a class="ghost" href="teams.html#booth">Visit the booths</a>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
 
 <section class="section" id="faq">
   <div class="wrap wrap--narrow">
@@ -194,6 +248,6 @@
 <!-- ================= BACK TO TOP ================= -->
 <button class="totop" id="totop" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg></button>
 
-<script src="assets/js/main.js?v=d9b35966" defer></script>
+<script src="assets/js/main.js?v=6146ee02" defer></script>
 </body>
 </html>

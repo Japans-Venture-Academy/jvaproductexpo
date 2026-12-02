@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&amp;display=swap">
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@401,501&amp;display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=3aa1a02c">
+<link rel="stylesheet" href="assets/css/style.css?v=9528c881">
 <noscript><style>.preloader{display:none}[data-reveal]{opacity:1!important;transform:none!important}.nav,.scroll-hint{opacity:1!important}</style></noscript>
 </head>
 <body class="is-home">
@@ -52,18 +52,23 @@
     </a>
     <nav aria-label="Primary">
       <ul class="nav__links">
-        <li><a href="#about">Bootcamp</a></li>
+        <li class="nav__drop">
+          <a class="nav__droplink" href="#top" data-section="bootcamp">Bootcamp</a>
+          <div class="nav__panel" id="boot-menu">
+            <a href="#about"><b>About</b><small>Start here: the three-month program</small></a>
+            <a href="#mentors"><b>Mentors &amp; lecturers</b><small>The people guiding the cohort</small></a>
+            <a href="#apply"><b>How to apply</b><small>Application, interview, results</small></a>
+          </div>
+        </li>
         <li class="nav__drop">
           <a class="nav__droplink" href="expo.html">Product Expo</a>
-          <button class="nav__droptoggle" type="button" aria-expanded="false" aria-controls="expo-menu" aria-label="Show the Product Expo pages" data-drop="menu"><svg class="nav__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-          <div class="nav__panel" id="expo-menu" hidden>
+          <div class="nav__panel" id="expo-menu">
             <a href="expo.html"><b>Overview</b><small>The bootcamp's finale night</small></a>
-            <a href="schedule.html"><b>Schedule</b><small>Run of show · 18:45–21:00</small></a>
+            <a href="schedule.html"><b>Schedule</b><small>Timeline · 18:45–21:00</small></a>
             <a href="venue.html"><b>Venue</b><small>Sakura Deeptech Shibuya</small></a>
             <a href="teams.html"><b>Cohort Teams</b><small>Who's pitching on the night</small></a>
             <a href="schedule.html#judges"><b>Judges</b><small>Who's judging the pitches</small></a>
             <a href="teams.html#booth"><b>Startup booths</b><small>During networking · 20:10–20:50</small></a>
-            <div class="nav__panelfoot"><span>Tue, Dec 15 · 18:45–21:00</span><a href="https://luma.com/rqb2cl1r?tk=0NfTob" target="_blank" rel="noopener">Register →</a></div>
           </div>
         </li>
         <li><a href="#sponsors">Sponsors</a></li>
@@ -77,7 +82,17 @@
   </div>
   <div class="nav__mobile" id="mobile-menu" hidden>
     <ul>
-        <li><a href="#about">Bootcamp</a></li>
+        <li class="nav__group">
+          <div class="nav__grouprow">
+            <a href="#top">Bootcamp</a>
+            <button class="nav__groupbtn" type="button" aria-expanded="false" aria-controls="m-boot-menu" aria-label="Show the Bootcamp sections" data-drop="accordion"><svg class="nav__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          </div>
+          <ul class="nav__sub" id="m-boot-menu" hidden>
+            <li><a href="#about">About</a></li>
+            <li><a href="#mentors">Mentors &amp; lecturers</a></li>
+            <li><a href="#apply">How to apply</a></li>
+          </ul>
+        </li>
         <li class="nav__group">
           <div class="nav__grouprow">
             <a href="expo.html">Product Expo</a>
@@ -108,57 +123,14 @@
       <img src="assets/img/jva-logo-white.png" alt="Japan's Venture Academy" width="640" height="529">
     </div>
     <p class="eyebrow">Japan's Venture Academy <span>×</span> Shibuya City · 8th Cohort</p>
-    <h1 class="hero__title hero__title--bc"><span class="sr-only">Startup Bootcamp.</span><span aria-hidden="true">Startup <span class="grad">B<span class="oo"><svg class="oo__svg" viewBox="-60 -110 350 290" focusable="false">
-      <!-- 1ex = 100 units; the two letters sit in x 0..230, y 0..100 on the baseline. Rests as plain "oo"; fx.js plays the planet + rocket sequence. -->
-      <defs>
-        <linearGradient id="oo-text" gradientUnits="userSpaceOnUse" x1="-110" y1="0" x2="760" y2="0"><stop offset="0" stop-color="#ff9466"/><stop offset=".5" stop-color="#ff4d3a"/><stop offset="1" stop-color="#ff2a2a"/></linearGradient>
-        <radialGradient id="oo-p1" cx="34%" cy="30%" r="78%"><stop offset="0" stop-color="#ffd6bf"/><stop offset=".38" stop-color="#ff8a5e"/><stop offset="1" stop-color="#b8200f"/></radialGradient>
-        <radialGradient id="oo-p2" cx="34%" cy="30%" r="78%"><stop offset="0" stop-color="#ffc4ac"/><stop offset=".4" stop-color="#ff6646"/><stop offset="1" stop-color="#9c140a"/></radialGradient>
-        <mask id="oo-m1" maskUnits="userSpaceOnUse" x="-60" y="-110" width="350" height="290"><rect x="-60" y="-110" width="350" height="290" fill="#fff"/><ellipse class="oo__hole" cx="57" cy="50" rx="23" ry="28" fill="#000"/></mask>
-        <mask id="oo-m2" maskUnits="userSpaceOnUse" x="-60" y="-110" width="350" height="290"><rect x="-60" y="-110" width="350" height="290" fill="#fff"/><ellipse class="oo__hole" cx="173" cy="50" rx="23" ry="28" fill="#000"/></mask>
-        <clipPath id="oo-c1"><circle cx="57" cy="50" r="53"/></clipPath>
-      </defs>
-      <!-- flight layer sits behind both planets, so the rocket rises out of the left one and sinks into the right one -->
-      <path class="oo__arc" d="M57,50 C80,-62 150,-62 173,50"/>
-      <g class="oo__trail"><circle r="5.5" fill="#ffd9b0"/><circle r="4.8" fill="#ffb070"/><circle r="4.1" fill="#ff8a50"/><circle r="3.4" fill="#ff5a3a"/><circle r="2.8" fill="#ff3a2a"/><circle r="2.2" fill="#ff2a2a"/></g>
-      <g class="oo__rocket"><g transform="scale(1.05)">
-        <path class="oo__flame" d="M-12,-3.2 L-25,0 L-12,3.2 Z" fill="#ffb36b"/>
-        <path d="M-6,-5 L-15,-11.5 L-12,-4 Z M-6,5 L-15,11.5 L-12,4 Z" fill="#ff4d3a"/>
-        <path d="M18,0 C12,-7.5 -5,-7.5 -12,-5.2 L-12,5.2 C-5,7.5 12,7.5 18,0 Z" fill="#fff"/>
-        <circle cx="4" cy="0" r="2.7" fill="#2a0c10"/>
-      </g></g>
-      <!-- o #1: becomes a banded gas giant -->
-      <g class="oo__planet">
-        <circle cx="57" cy="50" r="53" fill="url(#oo-text)" mask="url(#oo-m1)"/>
-        <g class="oo__shade">
-          <circle cx="57" cy="50" r="53" fill="url(#oo-p1)"/>
-          <g clip-path="url(#oo-c1)">
-            <path d="M0,22 Q57,14 114,22 L114,31 Q57,24 0,31 Z" fill="#fff" fill-opacity=".16"/>
-            <path d="M0,44 Q57,38 114,44 L114,53 Q57,47 0,53 Z" fill="#7a1206" fill-opacity=".22"/>
-            <path d="M0,64 Q57,58 114,64 L114,70 Q57,65 0,70 Z" fill="#fff" fill-opacity=".1"/>
-            <path d="M0,80 Q57,75 114,80 L114,88 Q57,83 0,88 Z" fill="#7a1206" fill-opacity=".2"/>
-            <ellipse class="oo__storm" cx="40" cy="58" rx="9" ry="5" fill="#8a1608" fill-opacity=".45"/>
-          </g>
-        </g>
-        <circle class="oo__flash" cx="57" cy="50" r="53" fill="#fff"/>
-      </g>
-      <!-- o #2: becomes a ringed planet (back half of the ring, planet, front half) -->
-      <g class="oo__planet">
-        <g class="oo__ring"><ellipse cx="173" cy="50" rx="62" ry="13" fill="none" stroke="#ffb48e" stroke-opacity=".55" stroke-width="5"/></g>
-        <circle cx="173" cy="50" r="53" fill="url(#oo-text)" mask="url(#oo-m2)"/>
-        <g class="oo__shade"><circle cx="173" cy="50" r="53" fill="url(#oo-p2)"/></g>
-        <g class="oo__ring" fill="none"><path d="M111,50 A62,13 0 0 0 235,50" stroke="#ffd2b8" stroke-width="5"/><path d="M119,50 A54,9.5 0 0 0 227,50" stroke="#7a1008" stroke-opacity=".45" stroke-width="1.6"/></g>
-        <circle class="oo__flash" cx="173" cy="50" r="53" fill="#fff"/>
-      </g>
-      <circle class="oo__ripple" cx="173" cy="50" r="53"/>
-    </svg></span>tcamp</span><span class="dot">.</span></span></h1>
+    <h1 class="hero__title hero__title--bc">Startup <span class="grad">B<span class="oo">oo</span>tcamp</span><span class="dot">.</span></h1>
     <p class="hero__tagline">Three months of building. <span>One night to launch.</span></p>
 
     <div class="ticket gborder">
       <span class="blob blob--tr" aria-hidden="true"></span>
       <div class="ticket__head">
         <p class="ticket__kicker">The finale</p>
-        <a class="ticket__title" href="expo.html">Product <span class="grad">Expo</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="ticket__title" href="expo.html">Product <span class="grad">Expo</span></a>
       </div>
       <p class="hero__lead ticket__lead">Join <span class="rotator"><span class="rotator__word" id="rotator">founders</span></span> for live product demos from the Fall 2026 cohort.</p>
       <ul class="hero__meta" aria-label="Event details">
@@ -388,6 +360,6 @@
 <!-- ================= BACK TO TOP ================= -->
 <button class="totop" id="totop" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg></button>
 
-<script src="assets/js/main.js?v=d9b35966" defer></script><script src="assets/js/fx.js?v=bab11042" defer></script>
+<script src="assets/js/main.js?v=6146ee02" defer></script><script src="assets/js/fx.js?v=2daae0b8" defer></script>
 </body>
 </html>

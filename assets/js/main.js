@@ -11,7 +11,11 @@
     contactEmail: "japansventureacademy@gmail.com",
     sponsorEmail: "partnerships.jva@gmail.com",
     venue: "Sakura Deeptech Shibuya, Shibuya, Tokyo",
-    rotatingWords: ["founders", "builders", "investors", "coaches", "students", "dreamers"]
+    rotatingWords: ["founders", "builders", "investors", "coaches", "students", "dreamers"],
+    // after eventEnd, every Register link (Luma) on every page turns into an Apply link to this form
+    applyUrl: "https://forms.gle/dP11PFMVkdZBEiECA",
+    applyLabel: "Apply for the next cohort",
+    applyNavLabel: "Apply for Cohort 09"
   };
 
   // Calendar timeline, written for guests: only what they see or take part in, not staff tasks.
@@ -69,7 +73,7 @@
       ["How much time does it take?", "Plan for 5–10 hours a week over the three months, split between lectures, team sessions, coaching with your mentor and work sessions with your team."],
       ["Who can apply?", "University students living in Tokyo who are passionate about building a startup."],
       ["Is there a fee?", "Yes. There is a lecture fee (授業料) of ¥5,000, paid at the start of the program."],
-      ["How do I join the next cohort?", { intro: "Applications for the next bootcamp cohort are open. Use the \"Apply for the next cohort\" button in the About section to sign up.",
+      ["How do I join the next cohort?", { id: "apply", intro: "Applications for the next bootcamp cohort are open. Use the \"Apply for the next cohort\" button in the About section to sign up.",
         steps: [
           ["Online application", "Fill out the application form; it takes 10–15 minutes. You'll get an email confirmation within 24 hours. If you don't hear back within 3 days, email us."],
           ["Interview", "Once you pass the initial screening, we invite you to a 30-minute interview with a personal and an analytical round, to understand your motivation and skill set. It's also your chance to learn more about our mission and learning objectives."],
@@ -143,28 +147,28 @@
   addEventListener("keydown", e => { if (e.key === "Escape" && nav.classList.contains("is-open")) { setMenu(false); burger.focus(); } });
   desktop.addEventListener("change", e => { if (e.matches) setMenu(false); });
 
-  /* ---------- nav: Product Expo menu (desktop: hover or the arrow; mobile: the arrow opens the list) ---------- */
+  /* ---------- nav: Bootcamp and Product Expo lists in the mobile menu (the desktop menus open on hover or focus, in CSS) ---------- */
   $$("[data-drop]").forEach(btn => {
     const panel = document.getElementById(btn.getAttribute("aria-controls"));
-    const isOpen = () => btn.getAttribute("aria-expanded") === "true";
-    const set = open => { btn.setAttribute("aria-expanded", String(open)); panel.hidden = !open; };
-    btn.addEventListener("click", e => { e.stopPropagation(); set(!isOpen()); });
-    if (btn.dataset.drop !== "menu") return;
-    document.addEventListener("click", e => { if (isOpen() && !panel.contains(e.target)) set(false); });
-    addEventListener("keydown", e => { if (e.key === "Escape" && isOpen()) { set(false); btn.focus(); } });
-    $$("a", panel).forEach(a => a.addEventListener("click", () => set(false)));
-    desktop.addEventListener("change", () => set(false));
+    btn.addEventListener("click", () => {
+      const open = btn.getAttribute("aria-expanded") !== "true";
+      btn.setAttribute("aria-expanded", String(open)); panel.hidden = !open;
+    });
   });
 
   /* ---------- scroll-spy ---------- */
   const spyIds = ["about", "sponsors", "faq"];
-  const navLinks = $$(".nav__links a, .nav__mobile li a").filter(a => a.getAttribute("href").startsWith("#"));
+  const navLinks = $$(".nav__links > li > a, .nav__mobile > ul > li > a").filter(a => a.getAttribute("href").startsWith("#"));
+  const bootLink = document.body.classList.contains("is-home") ? $('.nav__droplink[data-section="bootcamp"]') : null;
   const spySections = document.body.classList.contains("is-home") ? spyIds.map(id => document.getElementById(id)).filter(Boolean) : [];
-  const setActive = id => navLinks.forEach(a => {
-    const on = a.getAttribute("href") === `#${id}`;
-    a.classList.toggle("is-active", on);
-    if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
-  });
+  const setActive = id => {
+    navLinks.forEach(a => {
+      const on = a.getAttribute("href") === `#${id}`;
+      a.classList.toggle("is-active", on);
+      if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+    });
+    if (bootLink) bootLink.classList.toggle("is-active", id !== "sponsors" && id !== "faq");
+  };
   const spy = () => {
     if (!spySections.length) return;
     const line = innerHeight * .35;
@@ -301,6 +305,13 @@ void main() {
   /* ---------- hero: countdown ---------- */
   const start = new Date(CONFIG.eventStart).getTime(), end = new Date(CONFIG.eventEnd).getTime();
   const cd = $("#countdown");
+  // a changed digit rolls up out of view while the new one rolls in
+  const roll = (el, v) => {
+    v = String(v);
+    if (el.dataset.v === v) return;
+    const old = el.dataset.v; el.dataset.v = v;
+    el.innerHTML = old === undefined || reduceMotion ? esc(v) : `<span class="roll"><span>${esc(old)}</span><span>${esc(v)}</span></span>`;
+  };
   const tick = () => {
     const now = Date.now();
     if (now >= start) {
@@ -313,13 +324,25 @@ void main() {
       return;
     }
     const s = Math.floor((start - now) / 1000);
-    $("#cd-d").textContent = Math.floor(s / 86400);
-    $("#cd-h").textContent = pad(Math.floor(s % 86400 / 3600));
-    $("#cd-m").textContent = pad(Math.floor(s % 3600 / 60));
-    $("#cd-s").textContent = pad(s % 60);
+    roll($("#cd-d"), Math.floor(s / 86400));
+    roll($("#cd-h"), pad(Math.floor(s % 86400 / 3600)));
+    roll($("#cd-m"), pad(Math.floor(s % 3600 / 60)));
+    roll($("#cd-s"), pad(s % 60));
     setTimeout(tick, 1000 - (now % 1000));
   };
   if (cd) tick();
+
+  /* ---------- after the event: Register links become Apply links, on every page ---------- */
+  const toApply = () => $$('a[href^="https://luma.com"]').forEach(a => {
+    a.href = CONFIG.applyUrl;
+    const label = a.classList.contains("cta") && $("span:last-child", a);
+    if (label) label.textContent = a.classList.contains("nav__cta") ? CONFIG.applyNavLabel : CONFIG.applyLabel;
+    else if (a.classList.contains("ghost")) a.textContent = CONFIG.applyLabel;
+    else a.setAttribute("aria-label", CONFIG.applyLabel);   // icon-only link in the footer
+  });
+  const untilEnd = end - Date.now();
+  if (untilEnd <= 0) toApply();
+  else if (untilEnd < 2 ** 31 - 1) setTimeout(toApply, untilEnd);   // the page may still be open at 21:00
 
 
   /* ---------- schedule: calendar timeline ---------- */
@@ -452,7 +475,7 @@ void main() {
   const faqList = $("#faq-list");
   if (faqList) {
     const chev = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
-    // an answer is plain text, or { intro, steps: [[title, text]], cta: { href, label } }
+    // an answer is plain text, or { id, intro, steps: [[title, text]], cta: { href, label } }; with an id, #id opens it
     const answer = a => typeof a === "string" ? `<p>${esc(a)}</p>` :
       (a.intro ? `<p class="faq__intro">${esc(a.intro)}</p>` : "") +
       `<ol class="faq__steps">${a.steps.map(([t, d], i) => `<li><span class="faq__num" aria-hidden="true">${i + 1}</span><div><b><small>Step ${pad(i + 1)}</small>${esc(t)}</b><p>${esc(d)}</p></div></li>`).join("")}</ol>` +
@@ -463,7 +486,7 @@ void main() {
       <div class="faq__group" data-reveal="up">
         <h3 class="faq__label">${esc(g.group)}</h3>
         ${g.items.map(([q, a]) => { n++; return `
-          <div class="faq__item">
+          <div class="faq__item"${a.id ? ` id="${esc(a.id)}"` : ""}>
             <button class="faq__q" type="button" aria-expanded="false" aria-controls="faq-a-${n}" id="faq-q-${n}">${esc(q)}${chev}</button>
             <div class="faq__a" id="faq-a-${n}" role="region" aria-labelledby="faq-q-${n}"><div>${answer(a)}</div></div>
           </div>`; }).join("")}
@@ -472,6 +495,33 @@ void main() {
       const b = e.target.closest(".faq__q"); if (!b) return;
       b.setAttribute("aria-expanded", String(b.getAttribute("aria-expanded") !== "true"));
     });
+    const openFromHash = () => {
+      const item = location.hash.length > 1 && faqList.querySelector(`.faq__item[id="${CSS.escape(location.hash.slice(1))}"]`);
+      if (!item) return;
+      item.querySelector(".faq__q").setAttribute("aria-expanded", "true");
+      const land = () => item.scrollIntoView({ block: "start", behavior: "instant" });
+      land();
+      // sections above can still change height while the page settles, so land again once it has
+      addEventListener("load", land, { once: true }); setTimeout(land, 800);
+    };
+    openFromHash();
+    addEventListener("hashchange", openFromHash);
+  }
+
+  /* ---------- expo page: run of show at a glance (main column of SCHEDULE) ---------- */
+  const expoRun = $("#expo-run");
+  if (expoRun) {
+    const [endTitle, endNote] = SCHEDULE_END.label.split(" · ");
+    const runs = SCHEDULE.filter(ev => !ev.lane);
+    expoRun.innerHTML = runs.map((ev, k) =>
+      `<li style="--i:${k};--c:${(CATEGORIES[ev.cat] || {}).color || "#fff"}"><time>${esc(ev.start)}</time><div><b>${esc(ev.title)}</b></div></li>`).join("") +
+      `<li class="is-end" style="--i:${runs.length}"><time>${esc(SCHEDULE_END.time)}</time><div><b>${esc(endTitle)}</b>${endNote ? `<small>${esc(endNote)}</small>` : ""}</div></li>`;
+    // on the night, the session running now gets a "Now" tag
+    const markNow = () => {
+      const now = Date.now();
+      runs.forEach((ev, k) => expoRun.children[k].classList.toggle("is-now", now >= Date.parse(at(ev.start)) && now < Date.parse(at(ev.end))));
+    };
+    markNow(); setInterval(markNow, 30000);
   }
 
   /* ---------- add to calendar ---------- */
