@@ -51,7 +51,7 @@ CSS and JS URLs carry a content hash (`style.css?v=...`, the first 8 characters 
 
 Photos are WebP files in `assets/img/photos/<album>/`, named `<album>-<number>`: `fall25-069.webp` (1600 px on the long side, for the photo viewer) and `fall25-069-thumb.webp` (640 px, for the grid, belts and stars). The number is the photo's place in the album, oldest first, so `parts` can tell events apart. Only the picked photos live in the repo; the rest stay in the shared Google Photos album that `SEASONS` links to.
 
-To add a season: make a folder for the new album, add the picks (both sizes), then add an entry at the top of `SEASONS` (and drop `upcoming` from the season that just ended). To convert a photo with Pillow:
+To add a season: make a folder for the new album, add the picks (both sizes), then add an entry at the top of `SEASONS` once that season's expo is over. Until then the cohort lives on `teams.html` (Product Expo menu); Past cohorts sits in the Bootcamp menu. To convert a photo with Pillow:
 
 ```python
 from PIL import Image, ImageOps

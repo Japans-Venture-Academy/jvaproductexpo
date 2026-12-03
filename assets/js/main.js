@@ -102,9 +102,8 @@
   // `photos`: the picks shown on the site; the first 5 make the grid, the first one is the big tile.
   // `parts`: optional [first, last, label] by photo number, shown in the photo viewer (e.g. a bootcamp session).
   // `album` / `albumCount`: the full shared Google Photos album, opened by the "Full album" button.
-  // `upcoming: true` marks the season "Now" and shows a Register button instead of photos.
+  // Only seasons whose expo is over; this year's cohort is on teams.html.
   const SEASONS = [
-    { id: "fall26", season: "Fall 2026", title: "Product Expo", date: "Tue, Dec 15, 2026 · Sakura Deeptech Shibuya", upcoming: true },
     { id: "fall25", season: "Fall 2025", title: "Product Expo", date: "Tue, Dec 16, 2025 · CIC Tokyo",
       album: "https://photos.app.goo.gl/nCYZtKvGkVmgqzJe7", albumCount: 192,
       parts: [[1, 20, "Bootcamp session"], [21, 166, "Product Expo"], [167, 192, "Venture Café"]],
@@ -543,21 +542,12 @@ void main() {
   /* ---------- past cohorts: season rail, photo bento, lightbox ---------- */
   const rail = $("#rail"), seasonBox = $("#season");
   if (rail && seasonBox) {
-    const arrow = '<span class="cta__arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>';
-    let current = (SEASONS.find(s => s.photos) || SEASONS[0]).id;
+    let current = SEASONS[0].id;
     const drawRail = () => {
-      rail.innerHTML = SEASONS.map(s => `<button class="rail__item" type="button" data-id="${esc(s.id)}" aria-pressed="${s.id === current}">${esc(s.season)}${s.upcoming ? "<small>Now</small>" : ""}</button>`).join("");
+      rail.innerHTML = SEASONS.map(s => `<button class="rail__item" type="button" data-id="${esc(s.id)}" aria-pressed="${s.id === current}">${esc(s.season)}</button>`).join("");
     };
     const drawSeason = () => {
       const s = SEASONS.find(x => x.id === current);
-      if (s.upcoming) {
-        seasonBox.innerHTML = `<p class="season__meta"><b>${esc(s.title)}</b> · ${esc(s.date)}</p>
-          <div class="season__soon">
-            <p>Photos go up here after the expo.</p>
-            <a class="cta" href="${esc(CONFIG.lumaUrl)}" target="_blank" rel="noopener">${arrow}<span>Register for the Expo</span></a></div>`;
-        if (Date.now() >= new Date(CONFIG.eventEnd).getTime()) toApply();
-        return;
-      }
       seasonBox.innerHTML = `<p class="season__meta"><b>${esc(s.title)}</b> · ${esc(s.date)}</p>
         <div class="bento">${s.photos.slice(0, 5).map((id, i) => `<button type="button" data-i="${i}" aria-label="Open photo ${i + 1} of ${s.photos.length}"><img src="${photoUrl(id, true)}" alt="" loading="lazy" decoding="async"></button>`).join("")}</div>
         <div class="season__more"><button class="ghost" type="button" data-i="0">See all ${s.photos.length} photos</button>

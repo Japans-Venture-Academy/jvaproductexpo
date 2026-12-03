@@ -868,7 +868,6 @@ a.org:focus-visible .org__logo { outline: 2px solid var(--red-hi); outline-offse
 .rail__item[aria-pressed="true"] { color: #fff; }
 .rail__item::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--red-hi); transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease); }
 .rail__item[aria-pressed="true"]::after { transform: scaleX(1); }
-.rail__item small { font-size: 10px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--red-text); }
 .season { display: grid; gap: 14px; min-width: 0; }
 .season__meta { font-size: 15px; color: var(--ink-50); }
 .season__meta b { font-weight: 700; color: #fff; }
@@ -879,8 +878,10 @@ a.org:focus-visible .org__logo { outline: 2px solid var(--red-hi); outline-offse
 .bento button:hover img { transform: scale(1.05); filter: none; }
 .season__more { display: flex; flex-wrap: wrap; gap: 10px; }
 .season__more .ghost { gap: 7px; }
-.season__soon { display: grid; place-content: center; justify-items: center; gap: 18px; min-height: clamp(200px, 22vw, 280px); padding: 24px; border: 1px dashed var(--line-2); border-radius: 14px; text-align: center; }
-.season__soon p { color: var(--ink-65); }
+/* one-line link between this year's teams and the past cohorts */
+.crosslink { margin-top: clamp(28px, 4vw, 44px); font-size: 15px; color: var(--ink-50); }
+.crosslink a { font-weight: 600; color: #fff; text-decoration: none; border-bottom: 1px solid rgba(255, 90, 74, .7); transition: color .2s; }
+.crosslink a:hover { color: var(--red-text); }
 
 .lb { position: fixed; inset: 0; z-index: 200; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px; padding: 16px 20px 20px; background: #050508; }
 .lb[hidden] { display: none; }
