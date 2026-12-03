@@ -30,7 +30,7 @@
   const SCHEDULE = [
     { start: "18:45", end: "19:00", title: "Doors open", desc: "Check in at reception and find a seat.", cat: "checkin" },
     { start: "19:00", end: "19:15", title: "Opening", desc: "Welcome, then a quick intro to JVA, the venue and tonight's startups.", cat: "stage" },
-    { start: "19:15", end: "20:00", title: "Startup pitches", desc: "Five teams take the stage: a 3-minute pitch and 5 minutes of Q&A each.", cat: "stage" },
+    { start: "19:15", end: "20:00", title: "Startup pitches", desc: "Four teams take the stage: a 3-minute pitch and 5 minutes of Q&A each.", cat: "stage" },
     { start: "20:00", end: "20:10", title: "Invest in startups", desc: "Back the startups you believe in.", cat: "invest" },
     { start: "20:10", end: "20:50", title: "Networking & startup booths", desc: "Meet the founders, investors and guests, and explore the startup booths. Looking for an internship or your next role? Ask at the booths.", cat: "network" },
     { start: "20:50", end: "21:00", title: "Results & closing", desc: "Award results, closing remarks and a group photo.", cat: "stage" }
@@ -60,7 +60,20 @@
     { name: "Ryuto Thai", url: "https://www.linkedin.com/in/ryutothai/", org: "Amazon" }
   ];
 
-  // Judges carousel on the schedule page. Names are hidden until the lineup is announced.
+  // Cohort teams section on the expo page: one card per startup, in this order (TEAM_01, TEAM_02, ...).
+  // `ja` is an optional Japanese name shown under the startup name.
+  const TEAMS = [
+    { startup: "Aeruba", team: "Kohkis", members: ["Tomoya", "Louis", "Minh"],
+      pitch: "A dating app for young people in Tokyo who like going out. No swiping, no texting: just meet someone real nearby within 15 minutes." },
+    { startup: "CommuMate", ja: "コミュメイト", team: "Random Koreans", members: ["Sangyeon", "Inkyo", "Woojin"],
+      pitch: "An online village hall where elders connect and talk with each other, so no one is left isolated or lonely." },
+    { startup: "Folio", team: "Three Musketeers", members: ["Rino", "Aryyan", "Aung", "Jason"],
+      pitch: "Helping students gain hands-on experience through short-term projects with companies." },
+    { startup: "WEARÉ", team: "Beauty Power", members: ["Konstantin", "Gia Linh", "Enkhtselmeg"],
+      pitch: "Discover your next look, see it on yourself and make it yours, with AI." }
+  ];
+
+  // Judges carousel on the expo page. Names are hidden until the lineup is announced.
   const JUDGES = [
     { role: "Judge", tags: ["Judging", "Founder"] },
     { role: "Judge", tags: ["Judging", "Investor"] },
@@ -89,6 +102,30 @@
       ["Are startups hiring?", "Yes. Visit the startup booths during networking, 20:10 to 20:50, to find an internship or your next role."],
       ["How can my company sponsor or exhibit?", "Email the JVA partnerships team and we'll get back to you with the sponsor options."]
     ]}
+  ];
+
+  // Photos live in assets/img/photos/<album>/: "<id>.webp" (1600px) and "<id>-thumb.webp" (640px).
+  // An id is "<album>-<number>", e.g. "fall24-135" is assets/img/photos/fall24/fall24-135-thumb.webp.
+  // Home hero: the two photo belts around the title (8 or more photos per belt looks best).
+  const HERO_BELTS = {
+    top: ["fall24-135", "fall25-012", "fall24-146", "fall25-033", "fall24-022", "fall25-162", "fall24-034", "fall25-069", "fall24-164", "fall25-058", "fall24-142"],
+    bottom: ["fall25-017", "fall24-148", "fall25-103", "fall24-024", "fall25-161", "fall24-141", "fall25-188", "fall24-031", "fall25-041", "fall24-143", "fall25-010"]
+  };
+  // Past cohorts page (journey.html), newest first.
+  // `photos`: the picks shown on the site; the first 5 make the grid, the first one is the big tile.
+  // `parts`: optional [first, last, label] by photo number, shown in the photo viewer (e.g. a bootcamp session).
+  // `album` / `albumCount`: the full shared Google Photos album, opened by the "Full album" button.
+  // Only seasons whose expo is over; this year's cohort is in TEAMS (expo.html#teams).
+  const SEASONS = [
+    { id: "fall25", season: "Fall 2025", title: "Product Expo", date: "Tue, Dec 16, 2025 · CIC Tokyo",
+      album: "https://photos.app.goo.gl/nCYZtKvGkVmgqzJe7", albumCount: 192,
+      parts: [[1, 20, "Bootcamp session"], [21, 166, "Product Expo"], [167, 192, "Venture Café"]],
+      photos: ["fall25-069", "fall25-012", "fall25-017", "fall25-033", "fall25-041", "fall25-006", "fall25-010", "fall25-015", "fall25-040", "fall25-056",
+        "fall25-058", "fall25-085", "fall25-103", "fall25-138", "fall25-139", "fall25-159", "fall25-162", "fall25-168", "fall25-178", "fall25-188"] },
+    { id: "fall24", season: "Fall 2024", title: "Product Expo", date: "Tue, Dec 10, 2024 · Google Office, Shibuya",
+      album: "https://photos.app.goo.gl/5bY4qnBpbMTH6uJW6", albumCount: 191,
+      photos: ["fall24-135", "fall24-146", "fall24-148", "fall24-022", "fall24-034", "fall24-008", "fall24-020", "fall24-024", "fall24-031",
+        "fall24-036", "fall24-066", "fall24-069", "fall24-077", "fall24-127", "fall24-141", "fall24-143", "fall24-164", "fall24-165"] }
   ];
   /* =================================================== */
 
@@ -459,17 +496,118 @@ void main() {
     go(0); play();
   }
 
-  /* ---------- startups marquee ---------- */
-  const widths = [118, 92, 136, 104, 126, 98];
-  const chip = (n, hidden) => `<span class="team"${hidden ? ' aria-hidden="true"' : ""}><span class="team__id">TEAM_${pad(n)}</span><span class="team__name" style="width:${widths[(n - 1) % widths.length]}px"></span><span class="team__note">Declassified Dec 15</span></span>`;
-  // two identical halves so the -50% keyframe loops seamlessly; only the first pass of row 1 is read out
-  const row = (order, readable) => {
-    const half = [...order, ...order];
-    return [...half, ...half].map((n, k) => chip(n, !readable || k >= order.length)).join("");
-  };
-  const mq1 = $("#mq-1"), mq2 = $("#mq-2");
-  if (mq1) mq1.innerHTML = row([1, 2, 3, 4, 5, 6], true);
-  if (mq2) mq2.innerHTML = row([4, 6, 2, 5, 1, 3], false);
+  /* ---------- cohort teams ---------- */
+  const teamGrid = $("#team-grid");
+  if (teamGrid) teamGrid.innerHTML = TEAMS.map((t, i) => `
+    <article class="tcard gborder" data-reveal="up" style="--d:${(i % 2) * .08}s">
+      <span class="blob blob--tr" aria-hidden="true"></span>
+      <p class="tcard__id">TEAM_${pad(i + 1)}</p>
+      <h3 class="tcard__name">${esc(t.startup)}${t.ja ? `<span class="tcard__ja" lang="ja">${esc(t.ja)}</span>` : ""}</h3>
+      <p class="tcard__pitch">${esc(t.pitch)}</p>
+      <div class="tcard__team">
+        <p><small>Team</small>${esc(t.team)}</p>
+        <ul class="tcard__members" aria-label="Members">${t.members.map(m => `<li>${esc(m)}</li>`).join("")}</ul>
+      </div>
+    </article>`).join("");
+
+  /* ---------- photos ---------- */
+  const photoUrl = (id, thumb) => `assets/img/photos/${id.split("-")[0]}/${id}${thumb ? "-thumb" : ""}.webp`;
+
+  /* ---------- home hero: photo belts, faster while the page scrolls ---------- */
+  const beltEls = [[$("#belt-top"), HERO_BELTS.top, -1], [$("#belt-bottom"), HERO_BELTS.bottom, 1]].filter(([el]) => el);
+  if (beltEls.length) {
+    const belts = beltEls.map(([el, ids, dir]) => {
+      const set = ids.map(id => `<img src="${photoUrl(id, true)}" alt="" width="640" height="427" draggable="false" decoding="async">`).join("");
+      el.innerHTML = set + set;                                  // two copies, so the loop has no seam
+      const b = { el, dir, n: ids.length, pos: Math.random() * 300, period: 0, hover: 0, over: false };
+      el.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") b.over = true; });
+      el.addEventListener("pointerleave", () => { b.over = false; });
+      return b;
+    });
+    const measure = () => belts.forEach(b => { const k = b.el.children; b.period = k[b.n].offsetLeft - k[0].offsetLeft; });
+    const place = b => {
+      if (!b.period) return;
+      const p = ((b.pos % b.period) + b.period) % b.period;
+      b.el.style.transform = `translate3d(${(b.dir < 0 ? -p : p - b.period).toFixed(1)}px,0,0)`;
+    };
+    measure(); belts.forEach(place);
+    addEventListener("resize", () => { measure(); belts.forEach(place); });
+    if (!reduceMotion) {
+      let lastY = scrollY, moved = 0, speed = 0, last = 0, raf = 0, inView = true;
+      addEventListener("scroll", () => { moved += Math.abs(scrollY - lastY); lastY = scrollY; }, { passive: true });
+      const frame = now => {
+        const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+        speed += (moved / Math.max(dt, .001) - speed) * (1 - Math.exp(-dt * 6)); moved = 0;
+        const boost = Math.min(1, speed / 1800);
+        belts.forEach(b => {
+          b.hover += ((b.over ? 1 : 0) - b.hover) * (1 - Math.exp(-dt * 6));
+          b.pos += (30 + boost * 480) * (1 - .85 * b.hover) * dt;
+          place(b);
+        });
+        raf = requestAnimationFrame(frame);
+      };
+      const run = () => { if (!raf && inView && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); } };
+      const halt = () => { cancelAnimationFrame(raf); raf = 0; };
+      new IntersectionObserver(([e]) => { inView = e.isIntersecting; if (inView) run(); else halt(); }).observe($(".hero"));
+      document.addEventListener("visibilitychange", () => { if (document.hidden) halt(); else run(); });
+      run();
+    }
+  }
+
+  /* ---------- past cohorts: season rail, photo bento, lightbox ---------- */
+  const rail = $("#rail"), seasonBox = $("#season");
+  if (rail && seasonBox) {
+    let current = SEASONS[0].id;
+    const drawRail = () => {
+      rail.innerHTML = SEASONS.map(s => `<button class="rail__item" type="button" data-id="${esc(s.id)}" aria-pressed="${s.id === current}">${esc(s.season)}</button>`).join("");
+    };
+    const drawSeason = () => {
+      const s = SEASONS.find(x => x.id === current);
+      seasonBox.innerHTML = `<p class="season__meta"><b>${esc(s.title)}</b> · ${esc(s.date)}</p>
+        <div class="bento">${s.photos.slice(0, 5).map((id, i) => `<button type="button" data-i="${i}" aria-label="Open photo ${i + 1} of ${s.photos.length}"><img src="${photoUrl(id, true)}" alt="" loading="lazy" decoding="async"></button>`).join("")}</div>
+        <div class="season__more"><button class="ghost" type="button" data-i="0">See all ${s.photos.length} photos</button>
+          ${s.album ? `<a class="ghost" href="${esc(s.album)}" target="_blank" rel="noopener">Full album${s.albumCount ? ` (${s.albumCount} photos)` : ""} <span aria-hidden="true">↗</span><span class="sr-only"> on Google Photos, opens in a new tab</span></a>` : ""}</div>`;
+    };
+    rail.addEventListener("click", e => {
+      const b = e.target.closest(".rail__item"); if (!b || b.dataset.id === current) return;
+      current = b.dataset.id; drawRail(); drawSeason();
+      $(`[data-id="${current}"]`, rail).focus();
+    });
+    drawRail(); drawSeason();
+
+    const lb = $("#lb"), lbImg = $("#lb-img"), lbCount = $("#lb-count");
+    let set = null, idx = 0, back = null;
+    const show = () => {
+      lbImg.src = photoUrl(set.photos[idx]);
+      const n = +set.photos[idx].split("-")[1], part = (set.parts || []).find(([a, b]) => n >= a && n <= b);
+      const label = part ? part[2] : set.title;
+      lbImg.alt = `${set.season} ${label}, photo ${idx + 1}`;
+      lbCount.innerHTML = `<span>${esc(set.season)} · ${esc(label)}</span> <b>${idx + 1} / ${set.photos.length}</b>`;
+      new Image().src = photoUrl(set.photos[(idx + 1) % set.photos.length]);   // warm the next one
+    };
+    const open = (s, i, from) => { set = s; idx = i; back = from; show(); lb.hidden = false; document.documentElement.style.overflow = "hidden"; $("#lb-close").focus(); };
+    const close = () => { lb.hidden = true; document.documentElement.style.overflow = ""; if (back) back.focus(); };
+    const step = d => { idx = (idx + d + set.photos.length) % set.photos.length; show(); };
+    seasonBox.addEventListener("click", e => {
+      const b = e.target.closest("[data-i]"); if (!b) return;
+      open(SEASONS.find(x => x.id === current), +b.dataset.i, b);
+    });
+    $("#lb-close").addEventListener("click", close);
+    $("#lb-prev").addEventListener("click", () => step(-1));
+    $("#lb-next").addEventListener("click", () => step(1));
+    lb.addEventListener("click", e => { if (e.target === lb || e.target.classList.contains("lb__fig")) close(); });
+    addEventListener("keydown", e => {
+      if (lb.hidden) return;
+      if (e.key === "Escape") close();
+      else if (e.key === "ArrowLeft") step(-1);
+      else if (e.key === "ArrowRight") step(1);
+      else if (e.key === "Tab") {                                 // keep focus inside the viewer
+        const f = $$("button", lb), first = f[0], lastB = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); lastB.focus(); }
+        else if (!e.shiftKey && document.activeElement === lastB) { e.preventDefault(); first.focus(); }
+      }
+    });
+  }
 
   /* ---------- FAQ ---------- */
   const faqList = $("#faq-list");
@@ -506,22 +644,6 @@ void main() {
     };
     openFromHash();
     addEventListener("hashchange", openFromHash);
-  }
-
-  /* ---------- expo page: run of show at a glance (main column of SCHEDULE) ---------- */
-  const expoRun = $("#expo-run");
-  if (expoRun) {
-    const [endTitle, endNote] = SCHEDULE_END.label.split(" · ");
-    const runs = SCHEDULE.filter(ev => !ev.lane);
-    expoRun.innerHTML = runs.map((ev, k) =>
-      `<li style="--i:${k};--c:${(CATEGORIES[ev.cat] || {}).color || "#fff"}"><time>${esc(ev.start)}</time><div><b>${esc(ev.title)}</b></div></li>`).join("") +
-      `<li class="is-end" style="--i:${runs.length}"><time>${esc(SCHEDULE_END.time)}</time><div><b>${esc(endTitle)}</b>${endNote ? `<small>${esc(endNote)}</small>` : ""}</div></li>`;
-    // on the night, the session running now gets a "Now" tag
-    const markNow = () => {
-      const now = Date.now();
-      runs.forEach((ev, k) => expoRun.children[k].classList.toggle("is-now", now >= Date.parse(at(ev.start)) && now < Date.parse(at(ev.end))));
-    };
-    markNow(); setInterval(markNow, 30000);
   }
 
   /* ---------- add to calendar ---------- */
