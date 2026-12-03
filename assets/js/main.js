@@ -6,54 +6,88 @@
   const CONFIG = {
     lumaUrl: "https://luma.com/rqb2cl1r?tk=0NfTob",            // the Register buttons in the HTML link here too
     eventDate: "2026-12-15",                                    // all times below are JST (+09:00)
-    eventStart: "2026-12-15T18:30:00+09:00",
+    eventStart: "2026-12-15T18:45:00+09:00",                   // doors open; the program starts at 19:00
     eventEnd: "2026-12-15T21:00:00+09:00",
     contactEmail: "japansventureacademy@gmail.com",
     sponsorEmail: "partnerships.jva@gmail.com",
     venue: "Sakura Deeptech Shibuya, Shibuya, Tokyo",
-    rotatingWords: ["founders", "builders", "investors", "coaches", "students", "dreamers"]
+    rotatingWords: ["founders", "builders", "investors", "coaches", "students", "dreamers"],
+    // after eventEnd, every Register link (Luma) on every page turns into an Apply link to this form
+    applyUrl: "https://forms.gle/dP11PFMVkdZBEiECA",
+    applyLabel: "Apply for the next cohort",
+    applyNavLabel: "Apply for Cohort 09"
   };
 
-  // Calendar timeline. `lane` 0 = main program column, 1 = side column (runs in parallel).
+  // Calendar timeline, written for guests: only what they see or take part in, not staff tasks.
+  // `lane` 0 = main program column, 1 = side column (runs in parallel; add a second entry to `lanes` to use it).
   const CATEGORIES = {
     checkin: { label: "Check-in", color: "#f59e0b" },
-    showcase: { label: "Showcase", color: "#ff1a1a" },
-    network: { label: "Networking", color: "#3b82f6" },
-    booth: { label: "Startup Booth", color: "#10b981" }
+    stage: { label: "On stage", color: "#ff1a1a" },
+    invest: { label: "Invest", color: "#10b981" },
+    network: { label: "Networking & booths", color: "#3b82f6" }
   };
-  const TIMELINE = { from: "18:00", to: "21:30", lanes: [[0, .64], [.64, .36]] };
+  const TIMELINE = { from: "18:30", to: "21:15", lanes: [[0, 1]] };
   const SCHEDULE = [
-    { start: "18:30", end: "18:45", title: "Registration", desc: "Doors open. Check in and grab a drink.", cat: "checkin", lane: 0 },
-    { start: "18:45", end: "19:50", title: "Opening & product showcase", desc: "Opening and the Fall 2026 cohort product showcase.", cat: "showcase", lane: 0 },
-    { start: "19:50", end: "21:00", title: "Networking", desc: "Meet the founders, coaches, investors and guests.", cat: "network", lane: 0 },
-    { start: "18:30", end: "21:00", title: "Startup Booth", desc: "Running all evening. Find an internship or your next role here!", cat: "booth", lane: 1 }
+    { start: "18:45", end: "19:00", title: "Doors open", desc: "Check in at reception and find a seat.", cat: "checkin" },
+    { start: "19:00", end: "19:15", title: "Opening", desc: "Welcome, then a quick intro to JVA, the venue and tonight's startups.", cat: "stage" },
+    { start: "19:15", end: "20:00", title: "Startup pitches", desc: "Five teams take the stage: a 3-minute pitch and 5 minutes of Q&A each.", cat: "stage" },
+    { start: "20:00", end: "20:10", title: "Invest in startups", desc: "Back the startups you believe in.", cat: "invest" },
+    { start: "20:10", end: "20:50", title: "Networking & startup booths", desc: "Meet the founders, investors and guests, and explore the startup booths. Looking for an internship or your next role? Ask at the booths.", cat: "network" },
+    { start: "20:50", end: "21:00", title: "Results & closing", desc: "Award results, closing remarks and a group photo.", cat: "stage" }
   ];
   const SCHEDULE_END = { time: "21:00", label: "Event ends · See you at the next launch" };
 
-  // Thank-you marquee. Replace the placeholders with real names.
-  // Each entry can be a plain name ("Jane Doe") or { name: "Jane Doe", org: "Acme" }.
-  const MENTORS = ["Name Surname", "Name Surname", "Name Surname", "Name Surname", "Name Surname", "Name Surname"];
-  const LECTURERS = ["Name Surname", "Name Surname", "Name Surname", "Name Surname", "Name Surname", "Name Surname"];
+  // Thank-you marquee. Each entry can be a plain name ("Jane Doe") or
+  // { name: "Jane Doe", url: "https://www.linkedin.com/in/...", org: "Acme" }.
+  // With a `url`, the name links to that profile in a new tab.
+  const MENTORS = [
+    { name: "Bibi Ishikawa", url: "https://www.linkedin.com/in/futaba-bibi-ishikawa/", org: "Incubate Fund" },
+    { name: "Saurabh Kumar", url: "https://www.linkedin.com/in/saurabh-kumar-iitd/", org: "Adora" },
+    { name: "Eric Jung", url: "https://www.linkedin.com/in/erichjung/", org: "Amazon" },
+    { name: "Chiho (Nishiguchi) Nelson", url: "https://www.linkedin.com/in/chiho-nishiguchi/", org: "Plug and Play" },
+    { name: "Shakhboz (Shaha) Khayrilloev", url: "https://www.linkedin.com/in/shakhboz-khayrilloev/", org: "Logistical" }
+  ];
+  const LECTURERS = [
+    { name: "Yuta Yoshimoto", url: "https://www.linkedin.com/in/yuta-yoshimoto-563428211/", org: "Deloitte" },
+    { name: "Ashish Nair", url: "https://www.linkedin.com/in/ashish-nair-18474324/", org: "SoftBank" },
+    { name: "Christine Bagarino", url: "https://www.linkedin.com/in/cbagarino/", org: "AI × Social Business" },
+    { name: "Nobu Tanaka", url: "https://www.facebook.com/hironobu.tanachu", org: "ex-Toyota" },
+    { name: "Jetha Chan", org: "AI&" },
+    { name: "Veronica Lee", url: "https://www.linkedin.com/in/ACoAAB1uPgQB2Y3PVZkCMhmCDKZX41HXGPgJKUE" },
+    { name: "Ryuta Shibusawa", url: "https://www.linkedin.com/in/ryuta-shibusawa-japan/" },
+    { name: "Chio Ishikawa", url: "https://www.linkedin.com/in/chioishikawa-454421166/" },
+    { name: "Jonathan Tanemori", url: "https://www.linkedin.com/in/jonathantanemori/" },
+    { name: "Ryuto Thai", url: "https://www.linkedin.com/in/ryutothai/", org: "Amazon" }
+  ];
 
-  const SPEAKERS = [
-    { role: "Keynote speaker", tags: ["Keynote", "Opening"] },
+  // Judges carousel on the schedule page. Names are hidden until the lineup is announced.
+  const JUDGES = [
     { role: "Judge", tags: ["Judging", "Founder"] },
     { role: "Judge", tags: ["Judging", "Investor"] },
     { role: "Judge", tags: ["Judging", "Coach"] }
   ];
 
   const FAQ = [
-    { group: "General", items: [
+    { group: "The Bootcamp", items: [
       ["What is the JVA Startup Bootcamp?", "Japan's Venture Academy's flagship program: three months where student teams go from a blank page to a live demo, with 12 lectures, a dedicated mentor and weekly check-ins. The Product Expo is the cohort's launch night."],
+      ["How much time does it take?", "Plan for 5–10 hours a week over the three months, split between lectures, team sessions, coaching with your mentor and work sessions with your team."],
+      ["Who can apply?", "University students living in Tokyo who are passionate about building a startup."],
+      ["Is there a fee?", "Yes. There is a lecture fee (授業料) of ¥5,000, paid at the start of the program."],
+      ["How do I join the next cohort?", { id: "apply", intro: "Applications for the next bootcamp cohort are open. Use the \"Apply for the next cohort\" button in the About section to sign up.",
+        steps: [
+          ["Online application", "Fill out the application form; it takes 10–15 minutes. You'll get an email confirmation within 24 hours. If you don't hear back within 3 days, email us."],
+          ["Interview", "Once you pass the initial screening, we invite you to a 30-minute interview with a personal and an analytical round, to understand your motivation and skill set. It's also your chance to learn more about our mission and learning objectives."],
+          ["Results", "We usually decide within 7 days of the final interview. You'll get an email with the decision and how to proceed."]
+        ],
+        cta: { href: "https://forms.gle/dP11PFMVkdZBEiECA", label: "Start your application" } }]
+    ]},
+    { group: "The Product Expo", items: [
       ["Who can attend?", "Students curious about building products, startup enthusiasts, founders, investors, and anyone who wants to see the next generation of entrepreneurs."],
       ["Do I need to register?", "Yes. Hit Register at the top of the page to sign up on Luma, so we can plan for the right number of guests."],
-      ["What language is the event in?", "The event is hosted in English."]
-    ]},
-    { group: "On the day", items: [
-      ["What time should I arrive?", "Registration opens at 18:30 and the program starts at 18:45. Networking begins at 19:50 if you can only make it later."],
-      ["Are startups hiring?", "Yes. The Startup Booth runs from 18:30 to 21:00. Come find an internship or your next role."],
-      ["How can my company sponsor or exhibit?", "Email the JVA partnerships team and we'll get back to you with the sponsor options."],
-      ["How do I join the next cohort?", "Applications for the next bootcamp cohort are open. Use the \"Apply for the next cohort\" button in the About section to sign up."]
+      ["What language is the event in?", "The event is hosted in English."],
+      ["What time should I arrive?", "Doors open at 18:45 and the program starts at 19:00, with startup pitches from 19:15. Running late? Networking and the startup booths start at 20:10, and results are announced at 20:50."],
+      ["Are startups hiring?", "Yes. Visit the startup booths during networking, 20:10 to 20:50, to find an internship or your next role."],
+      ["How can my company sponsor or exhibit?", "Email the JVA partnerships team and we'll get back to you with the sponsor options."]
     ]}
   ];
   /* =================================================== */
@@ -113,15 +147,28 @@
   addEventListener("keydown", e => { if (e.key === "Escape" && nav.classList.contains("is-open")) { setMenu(false); burger.focus(); } });
   desktop.addEventListener("change", e => { if (e.matches) setMenu(false); });
 
+  /* ---------- nav: Bootcamp and Product Expo lists in the mobile menu (the desktop menus open on hover or focus, in CSS) ---------- */
+  $$("[data-drop]").forEach(btn => {
+    const panel = document.getElementById(btn.getAttribute("aria-controls"));
+    btn.addEventListener("click", () => {
+      const open = btn.getAttribute("aria-expanded") !== "true";
+      btn.setAttribute("aria-expanded", String(open)); panel.hidden = !open;
+    });
+  });
+
   /* ---------- scroll-spy ---------- */
   const spyIds = ["about", "sponsors", "faq"];
-  const navLinks = $$(".nav__links a, .nav__mobile li a").filter(a => a.getAttribute("href").startsWith("#"));
+  const navLinks = $$(".nav__links > li > a, .nav__mobile > ul > li > a").filter(a => a.getAttribute("href").startsWith("#"));
+  const bootLink = document.body.classList.contains("is-home") ? $('.nav__droplink[data-section="bootcamp"]') : null;
   const spySections = document.body.classList.contains("is-home") ? spyIds.map(id => document.getElementById(id)).filter(Boolean) : [];
-  const setActive = id => navLinks.forEach(a => {
-    const on = a.getAttribute("href") === `#${id}`;
-    a.classList.toggle("is-active", on);
-    if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
-  });
+  const setActive = id => {
+    navLinks.forEach(a => {
+      const on = a.getAttribute("href") === `#${id}`;
+      a.classList.toggle("is-active", on);
+      if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+    });
+    if (bootLink) bootLink.classList.toggle("is-active", id !== "sponsors" && id !== "faq");
+  };
   const spy = () => {
     if (!spySections.length) return;
     const line = innerHeight * .35;
@@ -258,6 +305,13 @@ void main() {
   /* ---------- hero: countdown ---------- */
   const start = new Date(CONFIG.eventStart).getTime(), end = new Date(CONFIG.eventEnd).getTime();
   const cd = $("#countdown");
+  // a changed digit rolls up out of view while the new one rolls in
+  const roll = (el, v) => {
+    v = String(v);
+    if (el.dataset.v === v) return;
+    const old = el.dataset.v; el.dataset.v = v;
+    el.innerHTML = old === undefined || reduceMotion ? esc(v) : `<span class="roll"><span>${esc(old)}</span><span>${esc(v)}</span></span>`;
+  };
   const tick = () => {
     const now = Date.now();
     if (now >= start) {
@@ -270,13 +324,25 @@ void main() {
       return;
     }
     const s = Math.floor((start - now) / 1000);
-    $("#cd-d").textContent = Math.floor(s / 86400);
-    $("#cd-h").textContent = pad(Math.floor(s % 86400 / 3600));
-    $("#cd-m").textContent = pad(Math.floor(s % 3600 / 60));
-    $("#cd-s").textContent = pad(s % 60);
+    roll($("#cd-d"), Math.floor(s / 86400));
+    roll($("#cd-h"), pad(Math.floor(s % 86400 / 3600)));
+    roll($("#cd-m"), pad(Math.floor(s % 3600 / 60)));
+    roll($("#cd-s"), pad(s % 60));
     setTimeout(tick, 1000 - (now % 1000));
   };
   if (cd) tick();
+
+  /* ---------- after the event: Register links become Apply links, on every page ---------- */
+  const toApply = () => $$('a[href^="https://luma.com"]').forEach(a => {
+    a.href = CONFIG.applyUrl;
+    const label = a.classList.contains("cta") && $("span:last-child", a);
+    if (label) label.textContent = a.classList.contains("nav__cta") ? CONFIG.applyNavLabel : CONFIG.applyLabel;
+    else if (a.classList.contains("ghost")) a.textContent = CONFIG.applyLabel;
+    else a.setAttribute("aria-label", CONFIG.applyLabel);   // icon-only link in the footer
+  });
+  const untilEnd = end - Date.now();
+  if (untilEnd <= 0) toApply();
+  else if (untilEnd < 2 ** 31 - 1) setTimeout(toApply, untilEnd);   // the page may still be open at 21:00
 
 
   /* ---------- schedule: calendar timeline ---------- */
@@ -335,7 +401,11 @@ void main() {
   /* ---------- mentors & lecturers marquee ---------- */
   const nameItem = (p, role, hidden) => {
     const o = typeof p === "string" ? { name: p } : p;
-    return `<span class="nm"${hidden ? ' aria-hidden="true"' : ""}><i>${esc(role)}</i>${esc(o.name)}${o.org ? `<small>${esc(o.org)}</small>` : ""}</span>`;
+    const body = `<i>${esc(role)}</i><span class="nm__name">${esc(o.name)}</span>${o.org ? `<small>${esc(o.org)}</small>` : ""}`;
+    const aria = hidden ? ' aria-hidden="true"' : "";
+    if (!o.url) return `<span class="nm"${aria}>${body}</span>`;
+    // The repeated copies that keep the loop seamless stay out of the tab order.
+    return `<a class="nm nm--link" href="${esc(o.url)}" target="_blank" rel="noopener noreferrer"${aria}${hidden ? ' tabindex="-1"' : ""}>${body}</a>`;
   };
   const nameRow = (list, role) => {
     if (!list.length) return "";
@@ -345,22 +415,27 @@ void main() {
   const nm1 = $("#names-mentors"), nm2 = $("#names-lecturers");
   if (nm1) nm1.innerHTML = nameRow(MENTORS, "Mentor");
   if (nm2) nm2.innerHTML = nameRow(LECTURERS, "Lecturer");
+  // Same scroll speed (px/s) whatever the names and companies add up to, so a long row doesn't race.
+  const NAMES_SPEED = 90;
+  const paceNames = () => [nm1, nm2].forEach(el => { if (el && el.scrollWidth) el.style.animationDuration = `${(el.scrollWidth / 2 / NAMES_SPEED).toFixed(1)}s`; });
+  paceNames();
+  if (document.fonts) document.fonts.ready.then(paceNames);
 
-  /* ---------- speakers carousel ---------- */
+  /* ---------- judges carousel ---------- */
   const SIL = '<svg viewBox="0 0 200 220" aria-hidden="true"><circle cx="100" cy="78" r="44"/><path d="M14 220c0-52 38-92 86-92s86 40 86 92z"/></svg>';
   const ctrack = $("#carousel-track"), dotsEl = $("#carousel-dots"), carousel = $("#carousel");
   if (ctrack) {
-    ctrack.innerHTML = SPEAKERS.map((p, i) => `
-      <article class="slide" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${SPEAKERS.length}">
+    ctrack.innerHTML = JUDGES.map((p, i) => `
+      <article class="slide" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${JUDGES.length}">
         <div class="slide__avatar">${SIL}<span class="q" aria-hidden="true">?</span></div>
         <div>
           <p class="slide__role">${esc(p.role)}</p>
           <h3 class="slide__name"><span class="redact" aria-hidden="true"></span><span class="sr-only">To be announced</span></h3>
-          <p class="slide__text">To be announced. The lineup reveal is coming soon. Follow JVA on Instagram so you don't miss the announcement.</p>
+          <p class="slide__text">To be announced. We'll reveal the judges soon. Follow JVA on Instagram so you don't miss the announcement.</p>
           <div class="slide__tags">${p.tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>
         </div>
       </article>`).join("");
-    dotsEl.innerHTML = SPEAKERS.map((p, i) => `<button type="button" role="tab" aria-label="Show slide ${i + 1}: ${esc(p.role)}" aria-selected="${i === 0}"></button>`).join("");
+    dotsEl.innerHTML = JUDGES.map((p, i) => `<button type="button" role="tab" aria-label="Show slide ${i + 1}: ${esc(p.role)}" aria-selected="${i === 0}"></button>`).join("");
     const slides = $$(".slide", ctrack), dots = $$("button", dotsEl);
     let cur = 0, timer = null;
     const go = n => {
@@ -400,20 +475,53 @@ void main() {
   const faqList = $("#faq-list");
   if (faqList) {
     const chev = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    // an answer is plain text, or { id, intro, steps: [[title, text]], cta: { href, label } }; with an id, #id opens it
+    const answer = a => typeof a === "string" ? `<p>${esc(a)}</p>` :
+      (a.intro ? `<p class="faq__intro">${esc(a.intro)}</p>` : "") +
+      `<ol class="faq__steps">${a.steps.map(([t, d], i) => `<li><span class="faq__num" aria-hidden="true">${i + 1}</span><div><b><small>Step ${pad(i + 1)}</small>${esc(t)}</b><p>${esc(d)}</p></div></li>`).join("")}</ol>` +
+      (a.cta ? `<p><a class="faq__link" href="${esc(a.cta.href)}" target="_blank" rel="noopener noreferrer">${esc(a.cta.label)} ↗</a></p>` : "");
     let n = 0;
-    faqList.innerHTML = FAQ.map(g => `
+    const only = faqList.dataset.faqGroup;   // e.g. the expo page lists just its own group
+    faqList.innerHTML = FAQ.filter(g => !only || g.group === only).map(g => `
       <div class="faq__group" data-reveal="up">
         <h3 class="faq__label">${esc(g.group)}</h3>
         ${g.items.map(([q, a]) => { n++; return `
-          <div class="faq__item">
+          <div class="faq__item"${a.id ? ` id="${esc(a.id)}"` : ""}>
             <button class="faq__q" type="button" aria-expanded="false" aria-controls="faq-a-${n}" id="faq-q-${n}">${esc(q)}${chev}</button>
-            <div class="faq__a" id="faq-a-${n}" role="region" aria-labelledby="faq-q-${n}"><div><p>${esc(a)}</p></div></div>
+            <div class="faq__a" id="faq-a-${n}" role="region" aria-labelledby="faq-q-${n}"><div>${answer(a)}</div></div>
           </div>`; }).join("")}
       </div>`).join("");
     faqList.addEventListener("click", e => {
       const b = e.target.closest(".faq__q"); if (!b) return;
       b.setAttribute("aria-expanded", String(b.getAttribute("aria-expanded") !== "true"));
     });
+    const openFromHash = () => {
+      const item = location.hash.length > 1 && faqList.querySelector(`.faq__item[id="${CSS.escape(location.hash.slice(1))}"]`);
+      if (!item) return;
+      item.querySelector(".faq__q").setAttribute("aria-expanded", "true");
+      const land = () => item.scrollIntoView({ block: "start", behavior: "instant" });
+      land();
+      // sections above can still change height while the page settles, so land again once it has
+      addEventListener("load", land, { once: true }); setTimeout(land, 800);
+    };
+    openFromHash();
+    addEventListener("hashchange", openFromHash);
+  }
+
+  /* ---------- expo page: run of show at a glance (main column of SCHEDULE) ---------- */
+  const expoRun = $("#expo-run");
+  if (expoRun) {
+    const [endTitle, endNote] = SCHEDULE_END.label.split(" · ");
+    const runs = SCHEDULE.filter(ev => !ev.lane);
+    expoRun.innerHTML = runs.map((ev, k) =>
+      `<li style="--i:${k};--c:${(CATEGORIES[ev.cat] || {}).color || "#fff"}"><time>${esc(ev.start)}</time><div><b>${esc(ev.title)}</b></div></li>`).join("") +
+      `<li class="is-end" style="--i:${runs.length}"><time>${esc(SCHEDULE_END.time)}</time><div><b>${esc(endTitle)}</b>${endNote ? `<small>${esc(endNote)}</small>` : ""}</div></li>`;
+    // on the night, the session running now gets a "Now" tag
+    const markNow = () => {
+      const now = Date.now();
+      runs.forEach((ev, k) => expoRun.children[k].classList.toggle("is-now", now >= Date.parse(at(ev.start)) && now < Date.parse(at(ev.end))));
+    };
+    markNow(); setInterval(markNow, 30000);
   }
 
   /* ---------- add to calendar ---------- */
@@ -445,62 +553,6 @@ void main() {
     document.addEventListener("click", e => { if (!menu.hidden && !menu.contains(e.target)) setCal(false); });
     addEventListener("keydown", e => { if (e.key === "Escape" && !menu.hidden) { setCal(false); calBtn.focus(); } });
   }
-
-  /* ---------- cursor: a faint rocket-exhaust trail behind the mouse ---------- */
-  (function cursorFire() {
-    if (reduceMotion || !matchMedia("(pointer: fine)").matches) return;
-    const cv = document.createElement("canvas"), ctx = cv.getContext("2d");
-    cv.className = "cursor-fx"; cv.setAttribute("aria-hidden", "true");
-    document.body.appendChild(cv);
-    let dpr = 1;
-    const size = () => { dpr = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; };
-    size(); addEventListener("resize", size);
-    const sprite = stops => {
-      const c = document.createElement("canvas"); c.width = c.height = 48;
-      const g = c.getContext("2d"), gr = g.createRadialGradient(24, 24, 0, 24, 24, 24);
-      stops.forEach(([o, col]) => gr.addColorStop(o, col));
-      g.fillStyle = gr; g.fillRect(0, 0, 48, 48);
-      return c;
-    };
-    const HOT = sprite([[0, "rgba(255,250,235,1)"], [.3, "rgba(255,210,140,.8)"], [.7, "rgba(255,120,50,.25)"], [1, "rgba(255,60,30,0)"]]);
-    const FIRE = sprite([[0, "rgba(255,150,80,.85)"], [.45, "rgba(240,50,30,.35)"], [1, "rgba(180,20,10,0)"]]);
-    const parts = [];
-    let lx = null, ly = null, raf = 0, last = 0;
-    const tick = now => {
-      const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, innerWidth, innerHeight);
-      ctx.globalCompositeOperation = "lighter";
-      for (let i = parts.length - 1; i >= 0; i--) {
-        const p = parts[i];
-        p.life += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .94; p.vy = p.vy * .94 + 30 * dt;
-        const k = p.life / p.max;
-        if (k >= 1) { parts.splice(i, 1); continue; }
-        const s = p.s * (.6 + k * 1.3);
-        ctx.globalAlpha = (1 - k) * .55;
-        ctx.drawImage(k < .3 ? HOT : FIRE, p.x - s / 2, p.y - s / 2, s, s);
-      }
-      if (parts.length) raf = requestAnimationFrame(tick);
-      else { raf = 0; last = 0; ctx.clearRect(0, 0, innerWidth, innerHeight); }
-    };
-    addEventListener("pointermove", e => {
-      if (e.pointerType !== "mouse") return;
-      const x = e.clientX, y = e.clientY;
-      if (lx === null) { lx = x; ly = y; }
-      const dx = x - lx, dy = y - ly, d = Math.hypot(dx, dy);
-      const n = Math.min(3, Math.floor(d / 10));
-      for (let i = 0; i < n; i++) {
-        const t = i / n;
-        parts.push({ x: lx + dx * t + (Math.random() - .5) * 3, y: ly + dy * t + (Math.random() - .5) * 3,
-          vx: -dx / d * 26 + (Math.random() - .5) * 16, vy: -dy / d * 26 + (Math.random() - .5) * 16,
-          life: 0, max: .28 + Math.random() * .22, s: 5 + Math.random() * 6 });
-      }
-      if (parts.length > 70) parts.splice(0, parts.length - 70);
-      lx = x; ly = y;
-      if (!raf && parts.length) raf = requestAnimationFrame(tick);
-    }, { passive: true });
-    document.addEventListener("pointerleave", () => { lx = ly = null; });
-  })();
 
   /* ---------- animated panel borders only run while visible ---------- */
   if ("IntersectionObserver" in window) {
