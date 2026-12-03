@@ -8,11 +8,12 @@ Plain static HTML, CSS and JavaScript. There is no build step and no dependencie
 index.html            home: Startup Bootcamp hero (planet "oo" title) with the Product Expo card
                       and countdown, bootcamp story (rocket flight), supported by, sponsors,
                       mentor/lecturer thanks, FAQ
-expo.html             Product Expo landing: hero + countdown, the night at a glance,
-                      venue (map, add-to-calendar), expo FAQ
-schedule.html         calendar timeline + judges
-venue.html            redirect to expo.html#venue, so old links keep working
-teams.html            cohort teams + startup booth
+expo.html             Product Expo: hero + countdown, then the night in order: schedule
+                      (calendar timeline), cohort teams, judges, startup booths, venue
+                      (map, add-to-calendar), expo FAQ
+schedule.html         redirects to expo.html#schedule (keeps #judges etc.), for old links
+teams.html            redirects to expo.html#teams (keeps #booth), for old links
+venue.html            redirects to expo.html#venue, for old links
 assets/css/style.css  JVA brand tokens, layout, animations
 assets/js/main.js     behaviour + editable content (schedule, judges, mentors, FAQ)
 assets/js/fx.js       home only: hero title planets + rocket, About flight scene
@@ -34,11 +35,10 @@ Most event data lives at the top of `assets/js/main.js`:
 Text lives in the HTML files:
 - Hero and bootcamp story: `index.html`. Each station in the About section is an `<article class="hud__card" data-world="...">`. `data-world` picks the 3D world drawn behind it: `globe`, `ringed`, `network`, `station`, `galaxy` or `star`.
 - Product Expo landing: `expo.html`.
-- Page intros: the sub-pages.
 
 The hero title in `index.html` is the plain word "Bootcamp". `assets/js/fx.js` measures its two "o"s as the font renders them and draws two planets over them, with a rocket hopping from one to the other, once on load and then every few minutes (`REPEAT`). Visitors who ask for reduced motion only see the letters.
 
-The navigation (with the Bootcamp and Product Expo menus, which open on hover), the footer and the Register link (`https://luma.com/rqb2cl1r?tk=0NfTob`) are repeated in all four page files (`index.html`, `expo.html`, `schedule.html`, `teams.html`). If you change one, change all four.
+The navigation (with the Bootcamp and Product Expo menus, which open on hover), the footer and the Register link (`https://luma.com/rqb2cl1r?tk=0NfTob`) are repeated in `index.html` and `expo.html`. If you change one, change both.
 
 CSS and JS URLs carry a content hash (`style.css?v=...`, the first 8 characters of the file's MD5) so browsers don't pair new HTML with a cached file. When you change `style.css`, `main.js` or `fx.js`, update its `?v=` in every HTML file, e.g. with `md5sum assets/css/style.css | cut -c1-8`.
 
