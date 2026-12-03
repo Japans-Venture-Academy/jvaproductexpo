@@ -60,7 +60,7 @@
     { name: "Ryuto Thai", url: "https://www.linkedin.com/in/ryutothai/", org: "Amazon" }
   ];
 
-  // Judges carousel on the schedule page. Names are hidden until the lineup is announced.
+  // Judges carousel on the expo page. Names are hidden until the lineup is announced.
   const JUDGES = [
     { role: "Judge", tags: ["Judging", "Founder"] },
     { role: "Judge", tags: ["Judging", "Investor"] },
@@ -629,22 +629,6 @@ void main() {
     };
     openFromHash();
     addEventListener("hashchange", openFromHash);
-  }
-
-  /* ---------- expo page: run of show at a glance (main column of SCHEDULE) ---------- */
-  const expoRun = $("#expo-run");
-  if (expoRun) {
-    const [endTitle, endNote] = SCHEDULE_END.label.split(" · ");
-    const runs = SCHEDULE.filter(ev => !ev.lane);
-    expoRun.innerHTML = runs.map((ev, k) =>
-      `<li style="--i:${k};--c:${(CATEGORIES[ev.cat] || {}).color || "#fff"}"><time>${esc(ev.start)}</time><div><b>${esc(ev.title)}</b></div></li>`).join("") +
-      `<li class="is-end" style="--i:${runs.length}"><time>${esc(SCHEDULE_END.time)}</time><div><b>${esc(endTitle)}</b>${endNote ? `<small>${esc(endNote)}</small>` : ""}</div></li>`;
-    // on the night, the session running now gets a "Now" tag
-    const markNow = () => {
-      const now = Date.now();
-      runs.forEach((ev, k) => expoRun.children[k].classList.toggle("is-now", now >= Date.parse(at(ev.start)) && now < Date.parse(at(ev.end))));
-    };
-    markNow(); setInterval(markNow, 30000);
   }
 
   /* ---------- add to calendar ---------- */
