@@ -30,7 +30,7 @@
   const SCHEDULE = [
     { start: "18:45", end: "19:00", title: "Doors open", desc: "Check in at reception and find a seat.", cat: "checkin" },
     { start: "19:00", end: "19:15", title: "Opening", desc: "Welcome, then a quick intro to JVA, the venue and tonight's startups.", cat: "stage" },
-    { start: "19:15", end: "20:00", title: "Startup pitches", desc: "Five teams take the stage: a 3-minute pitch and 5 minutes of Q&A each.", cat: "stage" },
+    { start: "19:15", end: "20:00", title: "Startup pitches", desc: "Four teams take the stage: a 3-minute pitch and 5 minutes of Q&A each.", cat: "stage" },
     { start: "20:00", end: "20:10", title: "Invest in startups", desc: "Back the startups you believe in.", cat: "invest" },
     { start: "20:10", end: "20:50", title: "Networking & startup booths", desc: "Meet the founders, investors and guests, and explore the startup booths. Looking for an internship or your next role? Ask at the booths.", cat: "network" },
     { start: "20:50", end: "21:00", title: "Results & closing", desc: "Award results, closing remarks and a group photo.", cat: "stage" }
@@ -58,6 +58,19 @@
     { name: "Chio Ishikawa", url: "https://www.linkedin.com/in/chioishikawa-454421166/" },
     { name: "Jonathan Tanemori", url: "https://www.linkedin.com/in/jonathantanemori/" },
     { name: "Ryuto Thai", url: "https://www.linkedin.com/in/ryutothai/", org: "Amazon" }
+  ];
+
+  // Cohort teams section on the expo page: one card per startup, in this order (TEAM_01, TEAM_02, ...).
+  // `ja` is an optional Japanese name shown under the startup name.
+  const TEAMS = [
+    { startup: "Aeruba", team: "Kohkis", members: ["Tomoya", "Louis", "Minh"],
+      pitch: "A dating app for young people in Tokyo who like going out. No swiping, no texting: just meet someone real nearby within 15 minutes." },
+    { startup: "CommuMate", ja: "コミュメイト", team: "Random Koreans", members: ["Sangyeon", "Inkyo", "Woojin"],
+      pitch: "An online village hall where elders connect and talk with each other, so no one is left isolated or lonely." },
+    { startup: "Folio", team: "Three Musketeers", members: ["Rino", "Aryyan", "Aung", "Jason"],
+      pitch: "Helping students gain hands-on experience through short-term projects with companies." },
+    { startup: "WEARÉ", team: "Beauty Power", members: ["Konstantin", "Gia Linh", "Enkhtselmeg"],
+      pitch: "Discover your next look, see it on yourself and make it yours, with AI." }
   ];
 
   // Judges carousel on the expo page. Names are hidden until the lineup is announced.
@@ -102,7 +115,7 @@
   // `photos`: the picks shown on the site; the first 5 make the grid, the first one is the big tile.
   // `parts`: optional [first, last, label] by photo number, shown in the photo viewer (e.g. a bootcamp session).
   // `album` / `albumCount`: the full shared Google Photos album, opened by the "Full album" button.
-  // Only seasons whose expo is over; this year's cohort is on teams.html.
+  // Only seasons whose expo is over; this year's cohort is in TEAMS (expo.html#teams).
   const SEASONS = [
     { id: "fall25", season: "Fall 2025", title: "Product Expo", date: "Tue, Dec 16, 2025 · CIC Tokyo",
       album: "https://photos.app.goo.gl/nCYZtKvGkVmgqzJe7", albumCount: 192,
@@ -483,17 +496,19 @@ void main() {
     go(0); play();
   }
 
-  /* ---------- startups marquee ---------- */
-  const widths = [118, 92, 136, 104, 126, 98];
-  const chip = (n, hidden) => `<span class="team"${hidden ? ' aria-hidden="true"' : ""}><span class="team__id">TEAM_${pad(n)}</span><span class="team__name" style="width:${widths[(n - 1) % widths.length]}px"></span><span class="team__note">Declassified Dec 15</span></span>`;
-  // two identical halves so the -50% keyframe loops seamlessly; only the first pass of row 1 is read out
-  const row = (order, readable) => {
-    const half = [...order, ...order];
-    return [...half, ...half].map((n, k) => chip(n, !readable || k >= order.length)).join("");
-  };
-  const mq1 = $("#mq-1"), mq2 = $("#mq-2");
-  if (mq1) mq1.innerHTML = row([1, 2, 3, 4, 5, 6], true);
-  if (mq2) mq2.innerHTML = row([4, 6, 2, 5, 1, 3], false);
+  /* ---------- cohort teams ---------- */
+  const teamGrid = $("#team-grid");
+  if (teamGrid) teamGrid.innerHTML = TEAMS.map((t, i) => `
+    <article class="tcard gborder" data-reveal="up" style="--d:${(i % 2) * .08}s">
+      <span class="blob blob--tr" aria-hidden="true"></span>
+      <p class="tcard__id">TEAM_${pad(i + 1)}</p>
+      <h3 class="tcard__name">${esc(t.startup)}${t.ja ? `<span class="tcard__ja" lang="ja">${esc(t.ja)}</span>` : ""}</h3>
+      <p class="tcard__pitch">${esc(t.pitch)}</p>
+      <div class="tcard__team">
+        <p><small>Team</small>${esc(t.team)}</p>
+        <ul class="tcard__members" aria-label="Members">${t.members.map(m => `<li>${esc(m)}</li>`).join("")}</ul>
+      </div>
+    </article>`).join("");
 
   /* ---------- photos ---------- */
   const photoUrl = (id, thumb) => `assets/img/photos/${id.split("-")[0]}/${id}${thumb ? "-thumb" : ""}.webp`;
