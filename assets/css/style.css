@@ -829,12 +829,12 @@ a.org:focus-visible .org__logo { outline: 2px solid var(--red-hi); outline-offse
 .memories__copy h1, .memories__copy h2 { font-size: clamp(2.3rem, 5vw, 3.9rem); font-weight: 900; letter-spacing: -.045em; line-height: .98; text-shadow: 0 4px 30px rgba(0, 0, 0, .6); }
 .memories__copy .grad { background: linear-gradient(90deg, #ff9466, #ff4d3a 50%, #ff2a2a); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .02em; }
 .memories__copy .dot { color: #ff2a2a; }
-.memories__copy > p:not(.eyebrow) { max-width: 36ch; font-size: clamp(15px, 1.6vw, 18px); color: var(--ink-65); text-shadow: 0 2px 16px rgba(0, 0, 0, .7); }
+.memories__copy > p:not(.eyebrow) { max-width: 36ch; font-size: clamp(15px, 1.6vw, 18px); color: var(--ink-65); text-wrap: balance; text-shadow: 0 2px 16px rgba(0, 0, 0, .7); }
 .memories__cap { position: absolute; z-index: 2; pointer-events: none; padding: 6px 10px; border-radius: 8px; background: rgba(5, 5, 10, .9); border: 1px solid rgba(255, 255, 255, .16);
   font: 500 12px/1.2 var(--mono); color: #fff; white-space: nowrap; translate: -50% calc(-100% - 10px); }
 .memories--hero { min-height: 640px; padding-top: var(--nav-h); }
 .memories--hero .memories__copy { max-width: 920px; }
-.memories--hero .memories__copy > p:not(.eyebrow) { max-width: 52ch; text-wrap: balance; }
+.memories--hero .memories__copy > p:not(.eyebrow) { max-width: 52ch; }
 .memories--hero .memories__copy h1 { font-size: clamp(3rem, 8.4vw, 6.5rem); }
 
 /* =========================================================
