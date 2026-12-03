@@ -800,3 +800,115 @@ a.org:focus-visible .org__logo { outline: 2px solid var(--red-hi); outline-offse
   .ticket__actions { flex-direction: column; }
   .ticket__actions .cta, .ticket__actions .ghost { justify-content: center; }
 }
+
+/* =========================================================
+   HOME HERO: two photo belts around the title, Product Expo bar
+   ========================================================= */
+.hero--photos { padding: calc(var(--nav-h) + 20px) 0 96px; grid-template-columns: minmax(0, 1fr); }
+.hero--photos .hero__content { width: 100%; max-width: none; gap: clamp(12px, 2.2vh, 22px); }
+.hero__copy { display: grid; justify-items: center; gap: 16px; padding-inline: 20px; }
+.hero--photos .hero__tagline { margin-top: -4px; }
+
+/* belts run edge to edge; main.js moves them and speeds them up while the page scrolls */
+.belt { --bh: clamp(88px, 14.5vh, 150px); --bw: calc(var(--bh) * 1.5); width: 108%; overflow: hidden; contain: inline-size;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.belt--top { rotate: -2.4deg; }
+.belt--bottom { rotate: 1.6deg; }
+.belt__track { display: flex; width: max-content; padding-block: 10px; will-change: transform; }
+.belt__track img { flex: none; width: var(--bw); height: var(--bh); margin-right: 14px; border-radius: 14px; object-fit: cover; background: #121216;
+  border: 1px solid rgba(255, 255, 255, .12); filter: saturate(.8) brightness(.74);
+  transition: filter .35s var(--ease), transform .35s var(--ease), box-shadow .35s var(--ease); }
+@media (hover: hover) and (pointer: fine) {
+  .belt__track img:hover { filter: none; transform: translateY(-4px) scale(1.04); box-shadow: 0 0 0 1px rgba(255, 90, 74, .7), 0 20px 40px -14px rgba(233, 29, 29, .7); }
+}
+
+.finale { --r: 20px; width: min(980px, calc(100% - 40px)); display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; padding: 16px 16px 16px 24px; text-align: left;
+  box-shadow: 0 30px 80px -50px rgba(233, 29, 29, .55); }
+.finale__info { display: grid; gap: 3px; margin-right: auto; min-width: 0; }
+.finale__kicker { font-size: 11px; font-weight: 700; letter-spacing: .4em; text-transform: uppercase; color: var(--red-text); }
+.finale__title { justify-self: start; font-size: clamp(1.45rem, 2.4vw, 1.95rem); font-weight: 900; letter-spacing: -.04em; line-height: 1.05; color: #fff; text-decoration: none; }
+.finale__title .grad { background: linear-gradient(90deg, #ff9466, #ff4d3a 50%, #ff2a2a); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .02em; }
+.finale__title:hover { opacity: .85; }
+.finale__meta { font-size: 14px; color: var(--ink-65); }
+.finale__meta a { text-decoration: none; transition: color .2s; }
+.finale__meta a:hover { color: #fff; }
+.finale .countdown { margin: 0; gap: 6px; }
+.finale .countdown__cell { min-width: 56px; padding: 8px 4px 7px; border-radius: 12px; text-align: center; }
+.finale .countdown__cell strong { font-size: 22px; }
+.finale .countdown__cell span { margin-top: 5px; font-size: 8.5px; letter-spacing: .25em; }
+.finale .countdown.is-live .countdown__cell { padding: 8px 16px; }
+
+/* =========================================================
+   MEMORIES: photos that sit as stars (memories.js)
+   ========================================================= */
+.memories { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; display: grid; place-items: center; text-align: center; }
+.memories__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
+.memories__copy { position: relative; z-index: 1; display: grid; justify-items: center; gap: 16px; max-width: 540px; padding: 24px 20px; pointer-events: none; }
+.memories__copy a { pointer-events: auto; }
+.memories__copy h1, .memories__copy h2 { font-size: clamp(2.3rem, 5vw, 3.9rem); font-weight: 900; letter-spacing: -.045em; line-height: .98; text-shadow: 0 4px 30px rgba(0, 0, 0, .6); }
+.memories__copy .grad { background: linear-gradient(90deg, #ff9466, #ff4d3a 50%, #ff2a2a); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .02em; }
+.memories__copy .dot { color: #ff2a2a; }
+.memories__copy > p:not(.eyebrow) { max-width: 36ch; font-size: clamp(15px, 1.6vw, 18px); color: var(--ink-65); text-shadow: 0 2px 16px rgba(0, 0, 0, .7); }
+.memories__cap { position: absolute; z-index: 2; pointer-events: none; padding: 6px 10px; border-radius: 8px; background: rgba(5, 5, 10, .9); border: 1px solid rgba(255, 255, 255, .16);
+  font: 500 12px/1.2 var(--mono); color: #fff; white-space: nowrap; translate: -50% calc(-100% - 10px); }
+.memories--hero { min-height: 640px; padding-top: var(--nav-h); }
+.memories--hero .memories__copy h1 { font-size: clamp(3rem, 9vw, 6.5rem); }
+
+/* =========================================================
+   PAST COHORTS (journey.html): season rail, photo bento, lightbox
+   ========================================================= */
+.seasons__head { display: grid; gap: 10px; margin-bottom: clamp(24px, 4vw, 40px); }
+.seasons__head h2 { font-size: clamp(2rem, 4.4vw, 3.2rem); font-weight: 900; letter-spacing: -.04em; }
+.seasons__head p { color: var(--ink-65); max-width: 56ch; }
+.seasons { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: clamp(20px, 3vw, 36px); align-items: start; }
+.rail { display: grid; gap: 8px; }
+.rail__item { position: relative; display: grid; gap: 2px; text-align: left; padding: 13px 14px 13px 36px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, .02); transition: border-color .2s, background .2s; cursor: pointer; }
+.rail__item::before { content: ""; position: absolute; left: 15px; top: 19px; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--ink-40); }
+.rail__item:hover { border-color: var(--line-2); }
+.rail__item[aria-pressed="true"] { border-color: rgba(255, 90, 74, .6); background: rgba(233, 29, 29, .09); }
+.rail__item[aria-pressed="true"]::before { border-color: var(--red-hi); background: var(--red-hi); box-shadow: 0 0 10px var(--red-hi); }
+.rail__season { font-weight: 700; font-size: 16px; }
+.rail__meta { font: 400 12px/1.45 var(--mono); color: var(--ink-50); }
+.rail__item--live .rail__meta { color: var(--red-text); }
+.season { display: grid; gap: 16px; min-width: 0; }
+.season__top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 20px; }
+.season__top h3 { font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 900; letter-spacing: -.04em; }
+.season__top h3 span { color: var(--red-text); }
+.season__meta { font: 400 13px/1.5 var(--mono); color: var(--ink-50); }
+.bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: clamp(90px, 11vw, 150px); gap: 8px; }
+.bento button { position: relative; padding: 0; border: 0; border-radius: 14px; overflow: hidden; background: #121216; cursor: zoom-in; }
+.bento button:first-child { grid-column: span 2; grid-row: span 2; }
+.bento img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.86); transition: transform .5s var(--ease), filter .3s; }
+.bento button:hover img { transform: scale(1.05); filter: none; }
+.season .ghost { justify-self: start; }
+.season__soon { --r: 20px; display: grid; gap: 14px; justify-items: start; padding: clamp(20px, 3vw, 32px); }
+.season__soon p { color: var(--ink-65); max-width: 50ch; }
+
+.lb { position: fixed; inset: 0; z-index: 200; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px; padding: 16px 20px 20px; background: rgba(3, 3, 6, .97); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.lb[hidden] { display: none; }
+.lb__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.lb__count { font: 500 13px/1 var(--mono); color: var(--ink-65); }
+.lb__fig { position: relative; margin: 0; min-height: 0; }
+.lb__fig img { position: absolute; inset: 0; margin: auto; max-width: 100%; max-height: 100%; border-radius: 12px; }
+.lb__nav { display: flex; justify-content: center; gap: 10px; }
+.lb button { min-height: 42px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, .04); color: #fff; font-weight: 600; cursor: pointer; }
+.lb button:hover { border-color: var(--red-text); }
+
+@media (max-width: 760px) {
+  .hero--photos { padding-top: calc(var(--nav-h) + 12px); }
+  .belt { --bh: 84px; }
+  .belt__track img { margin-right: 10px; border-radius: 10px; }
+  .finale { width: calc(100% - 28px); padding: 16px 14px; justify-content: center; text-align: center; }
+  .finale__info { margin: 0; justify-items: center; }
+  .finale__title { justify-self: center; }
+  .finale .countdown { flex: 1 1 100%; justify-content: center; }
+  .finale .countdown__cell { flex: 1; min-width: 0; }
+  .finale__cta { flex: 1 1 100%; justify-content: center; }
+  .seasons { grid-template-columns: minmax(0, 1fr); }
+  .rail { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; }
+  .rail__item { flex: 0 0 auto; scroll-snap-align: start; }
+  .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 120px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .belt__track img, .bento img { transition: none; }
+}
