@@ -11,9 +11,9 @@ index.html            home: Startup Bootcamp hero (planet "oo" title) with the P
 expo.html             Product Expo landing: hero + countdown, the night at a glance, expo FAQ
 schedule.html         calendar timeline + judges
 venue.html            venue details, map, add-to-calendar
-teams.html            cohort teams + startup booth
+teams.html            cohort teams (one card per startup) + startup booth
 assets/css/style.css  JVA brand tokens, layout, animations
-assets/js/main.js     behaviour + editable content (schedule, judges, mentors, FAQ)
+assets/js/main.js     behaviour + editable content (schedule, teams, judges, mentors, FAQ)
 assets/js/fx.js       home only: hero title planets + rocket, About flight scene
 assets/img/           JVA logo, Shibuya City / Shibuya Startup Support logos, favicons
 ```
@@ -26,6 +26,7 @@ Most event data lives at the top of `assets/js/main.js`:
 | --- | --- |
 | Luma URL, start and end time, contact emails, venue; the Apply link and labels the Register buttons switch to after the event | `CONFIG` |
 | Calendar timeline sessions, colours and time range | `SCHEDULE`, `CATEGORIES`, `TIMELINE` |
+| Cohort teams cards: startup name, optional Japanese name (`ja`), one-liner, team name and members. Cards are numbered TEAM_01, TEAM_02, ... in this order | `TEAMS` |
 | Judges carousel | `JUDGES` |
 | Mentor / lecturer thank-you marquee | `MENTORS`, `LECTURERS` |
 | FAQ: "The Bootcamp" and "The Product Expo" groups. An answer is text, or `{ intro, steps, cta }` for a numbered list. `expo.html` lists only the group named in its `data-faq-group` | `FAQ` |
