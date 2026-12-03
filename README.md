@@ -5,18 +5,21 @@ Site for the Japan's Venture Academy Startup Bootcamp (8th Cohort) and its final
 Plain static HTML, CSS and JavaScript. There is no build step and no dependencies.
 
 ```
-index.html            home: Startup Bootcamp hero (planet "oo" title) with the Product Expo card
-                      and countdown, bootcamp story (rocket flight), supported by, sponsors,
-                      mentor/lecturer thanks, FAQ
+index.html            home: Startup Bootcamp hero (planet "oo" title between two photo belts) with
+                      the Product Expo bar and countdown, bootcamp story (rocket flight), past
+                      cohorts (photo stars), supported by, sponsors, mentor/lecturer thanks, FAQ
 expo.html             Product Expo landing: hero + countdown, the night at a glance,
                       venue (map, add-to-calendar), expo FAQ
 schedule.html         calendar timeline + judges
 venue.html            redirect to expo.html#venue, so old links keep working
 teams.html            cohort teams + startup booth
+journey.html          past cohorts: photo stars, then the photos of each season
 assets/css/style.css  JVA brand tokens, layout, animations
-assets/js/main.js     behaviour + editable content (schedule, judges, mentors, FAQ)
+assets/js/main.js     behaviour + editable content (schedule, judges, mentors, FAQ, photos)
 assets/js/fx.js       home only: hero title planets + rocket, About flight scene
+assets/js/memories.js photo stars on the home page and journey.html
 assets/img/           JVA logo, Shibuya City / Shibuya Startup Support logos, favicons
+assets/img/photos/    past cohort photos, one folder per album
 ```
 
 ## Editing content
@@ -30,6 +33,9 @@ Most event data lives at the top of `assets/js/main.js`:
 | Judges carousel | `JUDGES` |
 | Mentor / lecturer thank-you marquee | `MENTORS`, `LECTURERS` |
 | FAQ: "The Bootcamp" and "The Product Expo" groups. An answer is text, or `{ intro, steps, cta }` for a numbered list. `expo.html` lists only the group named in its `data-faq-group` | `FAQ` |
+| Photos in the two home hero belts | `HERO_BELTS` |
+| Past cohorts page: one entry per season, with its picked photos, event labels and the full Google Photos album link | `SEASONS` |
+| Photo stars (home and `journey.html`) and their hover captions | `PHOTOS`, `caption` in `assets/js/memories.js` |
 
 Text lives in the HTML files:
 - Hero and bootcamp story: `index.html`. Each station in the About section is an `<article class="hud__card" data-world="...">`. `data-world` picks the 3D world drawn behind it: `globe`, `ringed`, `network`, `station`, `galaxy` or `star`.
@@ -38,9 +44,23 @@ Text lives in the HTML files:
 
 The hero title in `index.html` is the plain word "Bootcamp". `assets/js/fx.js` measures its two "o"s as the font renders them and draws two planets over them, with a rocket hopping from one to the other, once on load and then every few minutes (`REPEAT`). Visitors who ask for reduced motion only see the letters.
 
-The navigation (with the Bootcamp and Product Expo menus, which open on hover), the footer and the Register link (`https://luma.com/rqb2cl1r?tk=0NfTob`) are repeated in all four page files (`index.html`, `expo.html`, `schedule.html`, `teams.html`). If you change one, change all four.
+The navigation (with the Bootcamp and Product Expo menus, which open on hover), the footer and the Register link (`https://luma.com/rqb2cl1r?tk=0NfTob`) are repeated in all five page files (`index.html`, `expo.html`, `schedule.html`, `teams.html`, `journey.html`). If you change one, change all five.
 
-CSS and JS URLs carry a content hash (`style.css?v=...`, the first 8 characters of the file's MD5) so browsers don't pair new HTML with a cached file. When you change `style.css`, `main.js` or `fx.js`, update its `?v=` in every HTML file, e.g. with `md5sum assets/css/style.css | cut -c1-8`.
+CSS and JS URLs carry a content hash (`style.css?v=...`, the first 8 characters of the file's MD5) so browsers don't pair new HTML with a cached file. When you change `style.css`, `main.js`, `fx.js` or `memories.js`, update its `?v=` in every HTML file, e.g. with `md5sum assets/css/style.css | cut -c1-8`.
+
+### Adding photos
+
+Photos are WebP files in `assets/img/photos/<album>/`, named `<album>-<number>`: `fall25-069.webp` (1600 px on the long side, for the photo viewer) and `fall25-069-thumb.webp` (640 px, for the grid, belts and stars). The number is the photo's place in the album, oldest first, so `parts` can tell events apart. Only the picked photos live in the repo; the rest stay in the shared Google Photos album that `SEASONS` links to.
+
+To add a season: make a folder for the new album, add the picks (both sizes), then add an entry at the top of `SEASONS` once that season's expo is over. Until then the cohort lives on `teams.html` (Product Expo menu); Past cohorts sits in the Bootcamp menu. To convert a photo with Pillow:
+
+```python
+from PIL import Image, ImageOps
+im = ImageOps.exif_transpose(Image.open("photo.jpg")).convert("RGB")
+for size, suffix, quality in ((1600, "", 78), (640, "-thumb", 72)):
+    copy = im.copy(); copy.thumbnail((size, size), Image.LANCZOS)
+    copy.save(f"assets/img/photos/fall26/fall26-001{suffix}.webp", "WEBP", quality=quality, method=6)
+```
 
 ## Run locally
 

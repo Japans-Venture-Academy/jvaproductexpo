@@ -90,6 +90,30 @@
       ["How can my company sponsor or exhibit?", "Email the JVA partnerships team and we'll get back to you with the sponsor options."]
     ]}
   ];
+
+  // Photos live in assets/img/photos/<album>/: "<id>.webp" (1600px) and "<id>-thumb.webp" (640px).
+  // An id is "<album>-<number>", e.g. "fall24-135" is assets/img/photos/fall24/fall24-135-thumb.webp.
+  // Home hero: the two photo belts around the title (8 or more photos per belt looks best).
+  const HERO_BELTS = {
+    top: ["fall24-135", "fall25-012", "fall24-146", "fall25-033", "fall24-022", "fall25-162", "fall24-034", "fall25-069", "fall24-164", "fall25-058", "fall24-142"],
+    bottom: ["fall25-017", "fall24-148", "fall25-103", "fall24-024", "fall25-161", "fall24-141", "fall25-188", "fall24-031", "fall25-041", "fall24-143", "fall25-010"]
+  };
+  // Past cohorts page (journey.html), newest first.
+  // `photos`: the picks shown on the site; the first 5 make the grid, the first one is the big tile.
+  // `parts`: optional [first, last, label] by photo number, shown in the photo viewer (e.g. a bootcamp session).
+  // `album` / `albumCount`: the full shared Google Photos album, opened by the "Full album" button.
+  // Only seasons whose expo is over; this year's cohort is on teams.html.
+  const SEASONS = [
+    { id: "fall25", season: "Fall 2025", title: "Product Expo", date: "Tue, Dec 16, 2025 · CIC Tokyo",
+      album: "https://photos.app.goo.gl/nCYZtKvGkVmgqzJe7", albumCount: 192,
+      parts: [[1, 20, "Bootcamp session"], [21, 166, "Product Expo"], [167, 192, "Venture Café"]],
+      photos: ["fall25-069", "fall25-012", "fall25-017", "fall25-033", "fall25-041", "fall25-006", "fall25-010", "fall25-015", "fall25-040", "fall25-056",
+        "fall25-058", "fall25-085", "fall25-103", "fall25-138", "fall25-139", "fall25-159", "fall25-162", "fall25-168", "fall25-178", "fall25-188"] },
+    { id: "fall24", season: "Fall 2024", title: "Product Expo", date: "Tue, Dec 10, 2024 · Google Office, Shibuya",
+      album: "https://photos.app.goo.gl/5bY4qnBpbMTH6uJW6", albumCount: 191,
+      photos: ["fall24-135", "fall24-146", "fall24-148", "fall24-022", "fall24-034", "fall24-008", "fall24-020", "fall24-024", "fall24-031",
+        "fall24-036", "fall24-066", "fall24-069", "fall24-077", "fall24-127", "fall24-141", "fall24-143", "fall24-164", "fall24-165"] }
+  ];
   /* =================================================== */
 
   const $ = (s, el = document) => el.querySelector(s);
@@ -470,6 +494,105 @@ void main() {
   const mq1 = $("#mq-1"), mq2 = $("#mq-2");
   if (mq1) mq1.innerHTML = row([1, 2, 3, 4, 5, 6], true);
   if (mq2) mq2.innerHTML = row([4, 6, 2, 5, 1, 3], false);
+
+  /* ---------- photos ---------- */
+  const photoUrl = (id, thumb) => `assets/img/photos/${id.split("-")[0]}/${id}${thumb ? "-thumb" : ""}.webp`;
+
+  /* ---------- home hero: photo belts, faster while the page scrolls ---------- */
+  const beltEls = [[$("#belt-top"), HERO_BELTS.top, -1], [$("#belt-bottom"), HERO_BELTS.bottom, 1]].filter(([el]) => el);
+  if (beltEls.length) {
+    const belts = beltEls.map(([el, ids, dir]) => {
+      const set = ids.map(id => `<img src="${photoUrl(id, true)}" alt="" width="640" height="427" draggable="false" decoding="async">`).join("");
+      el.innerHTML = set + set;                                  // two copies, so the loop has no seam
+      const b = { el, dir, n: ids.length, pos: Math.random() * 300, period: 0, hover: 0, over: false };
+      el.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") b.over = true; });
+      el.addEventListener("pointerleave", () => { b.over = false; });
+      return b;
+    });
+    const measure = () => belts.forEach(b => { const k = b.el.children; b.period = k[b.n].offsetLeft - k[0].offsetLeft; });
+    const place = b => {
+      if (!b.period) return;
+      const p = ((b.pos % b.period) + b.period) % b.period;
+      b.el.style.transform = `translate3d(${(b.dir < 0 ? -p : p - b.period).toFixed(1)}px,0,0)`;
+    };
+    measure(); belts.forEach(place);
+    addEventListener("resize", () => { measure(); belts.forEach(place); });
+    if (!reduceMotion) {
+      let lastY = scrollY, moved = 0, speed = 0, last = 0, raf = 0, inView = true;
+      addEventListener("scroll", () => { moved += Math.abs(scrollY - lastY); lastY = scrollY; }, { passive: true });
+      const frame = now => {
+        const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+        speed += (moved / Math.max(dt, .001) - speed) * (1 - Math.exp(-dt * 6)); moved = 0;
+        const boost = Math.min(1, speed / 1800);
+        belts.forEach(b => {
+          b.hover += ((b.over ? 1 : 0) - b.hover) * (1 - Math.exp(-dt * 6));
+          b.pos += (30 + boost * 480) * (1 - .85 * b.hover) * dt;
+          place(b);
+        });
+        raf = requestAnimationFrame(frame);
+      };
+      const run = () => { if (!raf && inView && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); } };
+      const halt = () => { cancelAnimationFrame(raf); raf = 0; };
+      new IntersectionObserver(([e]) => { inView = e.isIntersecting; if (inView) run(); else halt(); }).observe($(".hero"));
+      document.addEventListener("visibilitychange", () => { if (document.hidden) halt(); else run(); });
+      run();
+    }
+  }
+
+  /* ---------- past cohorts: season rail, photo bento, lightbox ---------- */
+  const rail = $("#rail"), seasonBox = $("#season");
+  if (rail && seasonBox) {
+    let current = SEASONS[0].id;
+    const drawRail = () => {
+      rail.innerHTML = SEASONS.map(s => `<button class="rail__item" type="button" data-id="${esc(s.id)}" aria-pressed="${s.id === current}">${esc(s.season)}</button>`).join("");
+    };
+    const drawSeason = () => {
+      const s = SEASONS.find(x => x.id === current);
+      seasonBox.innerHTML = `<p class="season__meta"><b>${esc(s.title)}</b> · ${esc(s.date)}</p>
+        <div class="bento">${s.photos.slice(0, 5).map((id, i) => `<button type="button" data-i="${i}" aria-label="Open photo ${i + 1} of ${s.photos.length}"><img src="${photoUrl(id, true)}" alt="" loading="lazy" decoding="async"></button>`).join("")}</div>
+        <div class="season__more"><button class="ghost" type="button" data-i="0">See all ${s.photos.length} photos</button>
+          ${s.album ? `<a class="ghost" href="${esc(s.album)}" target="_blank" rel="noopener">Full album${s.albumCount ? ` (${s.albumCount} photos)` : ""} <span aria-hidden="true">↗</span><span class="sr-only"> on Google Photos, opens in a new tab</span></a>` : ""}</div>`;
+    };
+    rail.addEventListener("click", e => {
+      const b = e.target.closest(".rail__item"); if (!b || b.dataset.id === current) return;
+      current = b.dataset.id; drawRail(); drawSeason();
+      $(`[data-id="${current}"]`, rail).focus();
+    });
+    drawRail(); drawSeason();
+
+    const lb = $("#lb"), lbImg = $("#lb-img"), lbCount = $("#lb-count");
+    let set = null, idx = 0, back = null;
+    const show = () => {
+      lbImg.src = photoUrl(set.photos[idx]);
+      const n = +set.photos[idx].split("-")[1], part = (set.parts || []).find(([a, b]) => n >= a && n <= b);
+      const label = part ? part[2] : set.title;
+      lbImg.alt = `${set.season} ${label}, photo ${idx + 1}`;
+      lbCount.innerHTML = `<span>${esc(set.season)} · ${esc(label)}</span> <b>${idx + 1} / ${set.photos.length}</b>`;
+      new Image().src = photoUrl(set.photos[(idx + 1) % set.photos.length]);   // warm the next one
+    };
+    const open = (s, i, from) => { set = s; idx = i; back = from; show(); lb.hidden = false; document.documentElement.style.overflow = "hidden"; $("#lb-close").focus(); };
+    const close = () => { lb.hidden = true; document.documentElement.style.overflow = ""; if (back) back.focus(); };
+    const step = d => { idx = (idx + d + set.photos.length) % set.photos.length; show(); };
+    seasonBox.addEventListener("click", e => {
+      const b = e.target.closest("[data-i]"); if (!b) return;
+      open(SEASONS.find(x => x.id === current), +b.dataset.i, b);
+    });
+    $("#lb-close").addEventListener("click", close);
+    $("#lb-prev").addEventListener("click", () => step(-1));
+    $("#lb-next").addEventListener("click", () => step(1));
+    lb.addEventListener("click", e => { if (e.target === lb || e.target.classList.contains("lb__fig")) close(); });
+    addEventListener("keydown", e => {
+      if (lb.hidden) return;
+      if (e.key === "Escape") close();
+      else if (e.key === "ArrowLeft") step(-1);
+      else if (e.key === "ArrowRight") step(1);
+      else if (e.key === "Tab") {                                 // keep focus inside the viewer
+        const f = $$("button", lb), first = f[0], lastB = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); lastB.focus(); }
+        else if (!e.shiftKey && document.activeElement === lastB) { e.preventDefault(); first.focus(); }
+      }
+    });
+  }
 
   /* ---------- FAQ ---------- */
   const faqList = $("#faq-list");
