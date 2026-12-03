@@ -477,7 +477,7 @@ void main() {
   if (teamGrid) teamGrid.innerHTML = TEAMS.map((t, i) => `
     <article class="tcard gborder" data-reveal="up" style="--d:${(i % 2) * .08}s">
       <span class="blob blob--tr" aria-hidden="true"></span>
-      <p class="tcard__top"><span class="tcard__id">TEAM_${pad(i + 1)}</span><span class="tcard__stamp">Declassified</span></p>
+      <p class="tcard__id">TEAM_${pad(i + 1)}</p>
       <h2 class="tcard__name">${esc(t.startup)}${t.ja ? `<span class="tcard__ja" lang="ja">${esc(t.ja)}</span>` : ""}</h2>
       <p class="tcard__pitch">${esc(t.pitch)}</p>
       <div class="tcard__team">
