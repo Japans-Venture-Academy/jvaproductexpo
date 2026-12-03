@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&amp;display=swap">
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@401,501&amp;display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=2d333366">
+<link rel="stylesheet" href="assets/css/style.css?v=53a76bdf">
 <noscript><style>.preloader{display:none}[data-reveal]{opacity:1!important;transform:none!important}.nav,.scroll-hint{opacity:1!important}</style></noscript>
 </head>
 <body class="is-home">
@@ -56,6 +56,7 @@
           <a class="nav__droplink" href="#top" data-section="bootcamp">Bootcamp</a>
           <div class="nav__panel" id="boot-menu">
             <a href="#about"><b>About</b></a>
+            <a href="journey.html"><b>Past cohorts</b></a>
             <a href="#mentors"><b>Mentors &amp; lecturers</b></a>
             <a href="#apply"><b>How to apply</b></a>
           </div>
@@ -63,12 +64,11 @@
         <li class="nav__drop">
           <a class="nav__droplink" href="expo.html">Product Expo</a>
           <div class="nav__panel" id="expo-menu">
-            <a href="expo.html"><b>Overview</b></a>
-            <a href="schedule.html"><b>Schedule</b></a>
-            <a href="venue.html"><b>Venue</b></a>
-            <a href="teams.html"><b>Cohort Teams</b></a>
-            <a href="schedule.html#judges"><b>Judges</b></a>
-            <a href="teams.html#booth"><b>Startup booths</b></a>
+            <a href="expo.html#schedule"><b>Schedule</b></a>
+            <a href="expo.html#teams"><b>Cohort Teams</b></a>
+            <a href="expo.html#judges"><b>Judges</b></a>
+            <a href="expo.html#booth"><b>Startup booths</b></a>
+            <a href="expo.html#venue"><b>Venue</b></a>
           </div>
         </li>
         <li><a href="#sponsors">Sponsors</a></li>
@@ -89,6 +89,7 @@
           </div>
           <ul class="nav__sub" id="m-boot-menu" hidden>
             <li><a href="#about">About</a></li>
+            <li><a href="journey.html">Past cohorts</a></li>
             <li><a href="#mentors">Mentors &amp; lecturers</a></li>
             <li><a href="#apply">How to apply</a></li>
           </ul>
@@ -99,11 +100,11 @@
             <button class="nav__groupbtn" type="button" aria-expanded="false" aria-controls="m-expo-menu" aria-label="Show the Product Expo pages" data-drop="accordion"><svg class="nav__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
           </div>
           <ul class="nav__sub" id="m-expo-menu" hidden>
-            <li><a href="schedule.html">Schedule</a></li>
-            <li><a href="venue.html">Venue</a></li>
-            <li><a href="teams.html">Cohort Teams</a></li>
-            <li><a href="schedule.html#judges">Judges</a></li>
-            <li><a href="teams.html#booth">Startup booths</a></li>
+            <li><a href="expo.html#schedule">Schedule</a></li>
+            <li><a href="expo.html#teams">Cohort Teams</a></li>
+            <li><a href="expo.html#judges">Judges</a></li>
+            <li><a href="expo.html#booth">Startup booths</a></li>
+            <li><a href="expo.html#venue">Venue</a></li>
           </ul>
         </li>
         <li><a href="#sponsors">Sponsors</a></li>
@@ -116,40 +117,30 @@
 <main id="main">
 
 <!-- ================= HERO ================= -->
-<section class="hero" id="top">
+<section class="hero hero--photos" id="top">
   <div class="hero__content" data-reveal="up" data-reveal-manual>
-    <div class="hero__logo hero__logo--sm">
-      <span class="hero__halo" aria-hidden="true"></span>
-      <img src="assets/img/jva-logo-white.png" alt="Japan's Venture Academy" width="640" height="529">
+    <div class="belt belt--top" aria-hidden="true"><div class="belt__track" id="belt-top"></div></div>
+    <div class="hero__copy">
+      <p class="eyebrow">Japan's Venture Academy <span>×</span> Shibuya City</p>
+      <h1 class="hero__title hero__title--bc">Startup <span class="grad">B<span class="oo">oo</span>tcamp</span><span class="dot">.</span></h1>
+      <p class="hero__tagline">Three months of building. <span>One night to launch.</span></p>
     </div>
-    <p class="eyebrow">Japan's Venture Academy <span>×</span> Shibuya City · 8th Cohort</p>
-    <h1 class="hero__title hero__title--bc">Startup <span class="grad">B<span class="oo">oo</span>tcamp</span><span class="dot">.</span></h1>
-    <p class="hero__tagline">Three months of building. <span>One night to launch.</span></p>
+    <div class="belt belt--bottom" aria-hidden="true"><div class="belt__track" id="belt-bottom"></div></div>
 
-    <div class="ticket gborder">
+    <div class="finale gborder">
       <span class="blob blob--tr" aria-hidden="true"></span>
-      <div class="ticket__head">
-        <p class="ticket__kicker">The finale</p>
-        <a class="ticket__title" href="expo.html">Product <span class="grad">Expo</span></a>
+      <div class="finale__info">
+        <p class="finale__kicker">The finale</p>
+        <a class="finale__title" href="expo.html">Product <span class="grad">Expo</span></a>
+        <p class="finale__meta"><a href="expo.html#schedule">Tue, Dec 15, 2026 · 18:45–21:00 JST</a><span aria-hidden="true"> · </span><a href="expo.html#venue">Sakura Deeptech Shibuya</a></p>
       </div>
-      <p class="hero__lead ticket__lead">Join <span class="rotator"><span class="rotator__word" id="rotator">founders</span></span> for live product demos from the Fall 2026 cohort.</p>
-      <ul class="hero__meta" aria-label="Event details">
-        <li><a class="hero__chip hero__chip--date" href="schedule.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg><span>Tue, Dec 15, 2026</span></a></li>
-        <li><a class="hero__chip" href="schedule.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>18:45–21:00 JST</span></a></li>
-        <li><a class="hero__chip" href="venue.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span>Sakura Deeptech Shibuya</span></a></li>
-      </ul>
-      <div class="ticket__row">
-        <div class="countdown" id="countdown" role="timer" aria-label="Time until the expo starts">
-          <div class="countdown__cell"><strong id="cd-d">--</strong><span>Days</span></div>
-          <div class="countdown__cell"><strong id="cd-h">--</strong><span>Hours</span></div>
-          <div class="countdown__cell"><strong id="cd-m">--</strong><span>Min</span></div>
-          <div class="countdown__cell"><strong id="cd-s">--</strong><span>Sec</span></div>
-        </div>
-        <div class="ticket__actions">
-          <a class="cta" href="https://luma.com/rqb2cl1r?tk=0NfTob" target="_blank" rel="noopener"><span class="cta__arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span><span>Register Now</span></a>
-          <a class="ghost" href="expo.html">Learn More</a>
-        </div>
+      <div class="countdown" id="countdown" role="timer" aria-label="Time until the expo starts">
+        <div class="countdown__cell"><strong id="cd-d">--</strong><span>Days</span></div>
+        <div class="countdown__cell"><strong id="cd-h">--</strong><span>Hours</span></div>
+        <div class="countdown__cell"><strong id="cd-m">--</strong><span>Min</span></div>
+        <div class="countdown__cell"><strong id="cd-s">--</strong><span>Sec</span></div>
       </div>
+      <a class="cta finale__cta" href="https://luma.com/rqb2cl1r?tk=0NfTob" target="_blank" rel="noopener"><span class="cta__arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span><span>Register Now</span></a>
     </div>
     <a class="hero__social" href="https://www.instagram.com/japansventureacademy/" target="_blank" rel="noopener noreferrer">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" class="fill"/></svg>
@@ -246,6 +237,18 @@
 
 <div class="divider" aria-hidden="true"><i></i><b></b><span class="divider__star"></span><b></b><i></i></div>
 
+<!-- ================= MEMORIES: past cohorts as photo stars (memories.js) ================= -->
+<section class="memories" id="memories" aria-labelledby="memories-title">
+  <canvas class="memories__canvas" data-memories aria-hidden="true"></canvas>
+  <div class="memories__copy" data-memories-keepout>
+    <h2 id="memories-title">Past cohorts<span class="dot">.</span></h2>
+    <p>Photos from the Fall 2024 and Fall 2025 Product Expos.</p>
+    <a class="ghost" href="journey.html">See all photos</a>
+  </div>
+</section>
+
+<div class="divider" aria-hidden="true"><i></i><b></b><span class="divider__star"></span><b></b><i></i></div>
+
 <!-- ================= SUPPORTERS (main) + PARTNERS & SPONSORS (smaller) ================= -->
 <section class="section" id="sponsors">
   <div class="wrap">
@@ -330,9 +333,10 @@
         <ul class="footer__links">
           <li><a href="#about">Bootcamp</a></li>
           <li><a href="expo.html">Product Expo</a></li>
-          <li><a href="schedule.html">Schedule</a></li>
-          <li><a href="venue.html">Venue</a></li>
-          <li><a href="teams.html">Cohort Teams</a></li>
+          <li><a href="expo.html#schedule">Schedule</a></li>
+          <li><a href="expo.html#teams">Cohort Teams</a></li>
+          <li><a href="expo.html#venue">Venue</a></li>
+          <li><a href="journey.html">Past cohorts</a></li>
           <li><a href="#sponsors">Sponsors</a></li>
           <li><a href="#faq">FAQ</a></li>
         </ul>
@@ -360,6 +364,6 @@
 <!-- ================= BACK TO TOP ================= -->
 <button class="totop" id="totop" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg></button>
 
-<script src="assets/js/main.js?v=86351288" defer></script><script src="assets/js/fx.js?v=2daae0b8" defer></script>
+<script src="assets/js/main.js?v=9003021a" defer></script><script src="assets/js/fx.js?v=2daae0b8" defer></script><script src="assets/js/memories.js?v=0cdb0f0f" defer></script>
 </body>
 </html>
