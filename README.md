@@ -31,7 +31,7 @@ Most event data lives at the top of `assets/js/main.js`:
 | --- | --- |
 | Luma URL, start and end time, contact emails, venue; the Apply link and labels the Register buttons switch to after the event | `CONFIG` |
 | Calendar timeline sessions, colours and time range | `SCHEDULE`, `CATEGORIES`, `TIMELINE` |
-| Cohort teams cards on `expo.html#teams`: startup name, optional Japanese name (`ja`), one-liner, team name and members. Cards are numbered TEAM_01, TEAM_02, ... in this order | `TEAMS` |
+| Cohort teams list on `expo.html#teams`: startup name, optional Japanese name (`ja`), one-liner, team name and members. Rows are numbered 01, 02, ... in this order | `TEAMS` |
 | Judges carousel | `JUDGES` |
 | Mentor / lecturer thank-you marquee | `MENTORS`, `LECTURERS` |
 | FAQ: "The Bootcamp" and "The Product Expo" groups. An answer is text, or `{ intro, steps, cta }` for a numbered list. `expo.html` lists only the group named in its `data-faq-group` | `FAQ` |

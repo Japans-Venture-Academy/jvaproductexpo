@@ -60,7 +60,7 @@
     { name: "Ryuto Thai", url: "https://www.linkedin.com/in/ryutothai/", org: "Amazon" }
   ];
 
-  // Cohort teams section on the expo page: one card per startup, in this order (TEAM_01, TEAM_02, ...).
+  // Cohort teams section on the expo page: one row per startup, numbered 01, 02, ... in this order.
   // `ja` is an optional Japanese name shown under the startup name.
   const TEAMS = [
     { startup: "Aeruba", team: "Kohkis", members: ["Tomoya", "Louis", "Minh"],
@@ -498,17 +498,16 @@ void main() {
 
   /* ---------- cohort teams ---------- */
   const teamGrid = $("#team-grid");
+  const andList = a => a.length > 1 ? `${a.slice(0, -1).join(", ")} & ${a[a.length - 1]}` : a.join("");
   if (teamGrid) teamGrid.innerHTML = TEAMS.map((t, i) => `
-    <article class="tcard gborder" data-reveal="up" style="--d:${(i % 2) * .08}s">
-      <span class="blob blob--tr" aria-hidden="true"></span>
-      <p class="tcard__id">TEAM_${pad(i + 1)}</p>
-      <h3 class="tcard__name">${esc(t.startup)}${t.ja ? `<span class="tcard__ja" lang="ja">${esc(t.ja)}</span>` : ""}</h3>
-      <p class="tcard__pitch">${esc(t.pitch)}</p>
-      <div class="tcard__team">
-        <p><small>Team</small>${esc(t.team)}</p>
-        <ul class="tcard__members" aria-label="Members">${t.members.map(m => `<li>${esc(m)}</li>`).join("")}</ul>
+    <li class="trow" data-reveal="up" style="--d:${i * .06}s">
+      <span class="trow__no">${pad(i + 1)}</span>
+      <h3 class="trow__name">${esc(t.startup)}${t.ja ? `<span class="trow__ja" lang="ja">${esc(t.ja)}</span>` : ""}</h3>
+      <div class="trow__body">
+        <p class="trow__pitch">${esc(t.pitch)}</p>
+        <p class="trow__team"><b>${esc(t.team)}</b><i aria-hidden="true">/</i>${esc(andList(t.members))}</p>
       </div>
-    </article>`).join("");
+    </li>`).join("");
 
   /* ---------- photos ---------- */
   const photoUrl = (id, thumb) => `assets/img/photos/${id.split("-")[0]}/${id}${thumb ? "-thumb" : ""}.webp`;
