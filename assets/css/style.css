@@ -712,7 +712,7 @@ a.org:focus-visible .org__logo { outline: 2px solid var(--red-hi); outline-offse
 .nav__drop { position: relative; }
 .nav__chev { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--ease); }
 [aria-expanded="true"] > .nav__chev { transform: rotate(180deg); }
-.nav__panel { position: absolute; z-index: 60; top: calc(100% + 20px); left: 50%; width: 300px; translate: -50% 0; padding: 8px; border-radius: 18px; display: none; gap: 2px;
+.nav__panel { position: absolute; z-index: 60; top: calc(100% + 20px); left: 50%; width: max-content; min-width: 210px; translate: -50% 0; padding: 8px; border-radius: 18px; display: none; gap: 2px;
   background: #0e0b10; border: 1px solid var(--line-2); box-shadow: 0 30px 70px -24px rgba(0, 0, 0, .95); }
 .nav__panel::before { content: ""; position: absolute; left: 0; right: 0; top: -22px; height: 22px; }   /* bridge so the pointer can travel down */
 .nav__drop:focus-within > .nav__panel { display: grid; animation: drop-in .28s var(--ease); }
@@ -720,12 +720,11 @@ a.org:focus-visible .org__logo { outline: 2px solid var(--red-hi); outline-offse
   .nav__drop:hover > .nav__panel { display: grid; animation: drop-in .28s var(--ease); }
 }
 @keyframes drop-in { from { opacity: 0; transform: translateY(-6px); } }
-.nav__panel > a { display: block; padding: 11px 14px; border-radius: 12px; text-decoration: none; transition: background .2s; }
+.nav__panel > a { display: block; padding: 11px 22px; border-radius: 12px; text-align: center; white-space: nowrap; text-decoration: none; transition: background .2s; }
 .nav__panel > a::after { content: none; }
 .nav__panel > a:hover, .nav__panel > a:focus-visible { background: rgba(255, 26, 26, .1); }
 .nav__panel > a.is-current { background: rgba(255, 255, 255, .05); }
 .nav__panel b { display: block; font-size: 15px; font-weight: 700; color: #fff; }
-.nav__panel small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--ink-50); }
 .nav__grouprow { display: flex; align-items: center; gap: 4px; }
 .nav__grouprow > a { flex: 1; }
 .nav__groupbtn { flex: none; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 12px; background: none; cursor: pointer; color: var(--red-text); transition: background .2s; }
