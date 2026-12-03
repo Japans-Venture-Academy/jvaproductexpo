@@ -98,14 +98,22 @@
     top: ["fall24-135", "fall25-012", "fall24-146", "fall25-033", "fall24-022", "fall25-162", "fall24-034", "fall25-069", "fall24-164", "fall25-058", "fall24-142"],
     bottom: ["fall25-017", "fall24-148", "fall25-103", "fall24-024", "fall25-161", "fall24-141", "fall25-188", "fall24-031", "fall25-041", "fall24-143", "fall25-010"]
   };
-  // Past cohorts page (journey.html), newest first. `photos`: the first one is the big tile.
+  // Past cohorts page (journey.html), newest first.
+  // `photos`: the picks shown on the site; the first 5 make the grid, the first one is the big tile.
+  // `parts`: optional [first, last, label] by photo number, shown in the photo viewer (e.g. a bootcamp session).
+  // `album` / `albumCount`: the full shared Google Photos album, opened by the "Full album" button.
   // `upcoming: true` marks the season "Now" and shows a Register button instead of photos.
   const SEASONS = [
     { id: "fall26", season: "Fall 2026", title: "Product Expo", date: "Tue, Dec 15, 2026 · Sakura Deeptech Shibuya", upcoming: true },
     { id: "fall25", season: "Fall 2025", title: "Product Expo", date: "Tue, Dec 16, 2025 · CIC Tokyo",
-      photos: ["fall25-069", "fall25-012", "fall25-017", "fall25-033", "fall25-041", "fall25-058", "fall25-103", "fall25-138", "fall25-162", "fall25-188", "fall25-085", "fall25-010"] },
+      album: "https://photos.app.goo.gl/nCYZtKvGkVmgqzJe7", albumCount: 192,
+      parts: [[1, 20, "Bootcamp session"], [21, 166, "Product Expo"], [167, 192, "Venture Café"]],
+      photos: ["fall25-069", "fall25-012", "fall25-017", "fall25-033", "fall25-041", "fall25-006", "fall25-010", "fall25-015", "fall25-040", "fall25-056",
+        "fall25-058", "fall25-085", "fall25-103", "fall25-138", "fall25-139", "fall25-159", "fall25-162", "fall25-168", "fall25-178", "fall25-188"] },
     { id: "fall24", season: "Fall 2024", title: "Product Expo", date: "Tue, Dec 10, 2024 · Google Office, Shibuya",
-      photos: ["fall24-135", "fall24-146", "fall24-148", "fall24-022", "fall24-034", "fall24-024", "fall24-031", "fall24-164", "fall24-141", "fall24-143", "fall24-066", "fall24-069"] }
+      album: "https://photos.app.goo.gl/5bY4qnBpbMTH6uJW6", albumCount: 191,
+      photos: ["fall24-135", "fall24-146", "fall24-148", "fall24-022", "fall24-034", "fall24-008", "fall24-020", "fall24-024", "fall24-031",
+        "fall24-036", "fall24-066", "fall24-069", "fall24-077", "fall24-127", "fall24-141", "fall24-143", "fall24-164", "fall24-165"] }
   ];
   /* =================================================== */
 
@@ -552,7 +560,8 @@ void main() {
       }
       seasonBox.innerHTML = `<p class="season__meta"><b>${esc(s.title)}</b> · ${esc(s.date)}</p>
         <div class="bento">${s.photos.slice(0, 5).map((id, i) => `<button type="button" data-i="${i}" aria-label="Open photo ${i + 1} of ${s.photos.length}"><img src="${photoUrl(id, true)}" alt="" loading="lazy" decoding="async"></button>`).join("")}</div>
-        <button class="ghost" type="button" data-i="0">See all ${s.photos.length} photos</button>`;
+        <div class="season__more"><button class="ghost" type="button" data-i="0">See all ${s.photos.length} photos</button>
+          ${s.album ? `<a class="ghost" href="${esc(s.album)}" target="_blank" rel="noopener">Full album${s.albumCount ? ` (${s.albumCount} photos)` : ""} <span aria-hidden="true">↗</span><span class="sr-only"> on Google Photos, opens in a new tab</span></a>` : ""}</div>`;
     };
     rail.addEventListener("click", e => {
       const b = e.target.closest(".rail__item"); if (!b || b.dataset.id === current) return;
@@ -565,8 +574,10 @@ void main() {
     let set = null, idx = 0, back = null;
     const show = () => {
       lbImg.src = photoUrl(set.photos[idx]);
-      lbImg.alt = `${set.season} ${set.title}, photo ${idx + 1}`;
-      lbCount.textContent = `${set.season} · ${idx + 1} / ${set.photos.length}`;
+      const n = +set.photos[idx].split("-")[1], part = (set.parts || []).find(([a, b]) => n >= a && n <= b);
+      const label = part ? part[2] : set.title;
+      lbImg.alt = `${set.season} ${label}, photo ${idx + 1}`;
+      lbCount.innerHTML = `<span>${esc(set.season)} · ${esc(label)}</span> <b>${idx + 1} / ${set.photos.length}</b>`;
       new Image().src = photoUrl(set.photos[(idx + 1) % set.photos.length]);   // warm the next one
     };
     const open = (s, i, from) => { set = s; idx = i; back = from; show(); lb.hidden = false; document.documentElement.style.overflow = "hidden"; $("#lb-close").focus(); };
