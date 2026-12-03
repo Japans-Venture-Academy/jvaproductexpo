@@ -99,11 +99,12 @@
     bottom: ["fall25-017", "fall24-148", "fall25-103", "fall24-024", "fall25-161", "fall24-141", "fall25-188", "fall24-031", "fall25-041", "fall24-143", "fall25-010"]
   };
   // Past cohorts page (journey.html), newest first. `photos`: the first one is the big tile.
+  // `upcoming: true` marks the season "Now" and shows a Register button instead of photos.
   const SEASONS = [
-    { id: "fall26", season: "Fall 2026", meta: "Cohort 08 · building now", upcoming: true },
-    { id: "fall25", season: "Fall 2025", title: "Product Expo", meta: "Product Expo · Dec 16, 2025", date: "Tue, Dec 16, 2025",
+    { id: "fall26", season: "Fall 2026", title: "Product Expo", date: "Tue, Dec 15, 2026 · Sakura Deeptech Shibuya", upcoming: true },
+    { id: "fall25", season: "Fall 2025", title: "Product Expo", date: "Tue, Dec 16, 2025 · CIC Tokyo",
       photos: ["fall25-069", "fall25-012", "fall25-017", "fall25-033", "fall25-041", "fall25-058", "fall25-103", "fall25-138", "fall25-162", "fall25-188", "fall25-085", "fall25-010"] },
-    { id: "fall24", season: "Fall 2024", title: "Product Expo", meta: "Product Expo · Dec 10, 2024", date: "Tue, Dec 10, 2024 · Google Office, Shibuya",
+    { id: "fall24", season: "Fall 2024", title: "Product Expo", date: "Tue, Dec 10, 2024 · Google Office, Shibuya",
       photos: ["fall24-135", "fall24-146", "fall24-148", "fall24-022", "fall24-034", "fall24-024", "fall24-031", "fall24-164", "fall24-141", "fall24-143", "fall24-066", "fall24-069"] }
   ];
   /* =================================================== */
@@ -537,20 +538,19 @@ void main() {
     const arrow = '<span class="cta__arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>';
     let current = (SEASONS.find(s => s.photos) || SEASONS[0]).id;
     const drawRail = () => {
-      rail.innerHTML = SEASONS.map(s => `<button class="rail__item${s.upcoming ? " rail__item--live" : ""}" type="button" data-id="${esc(s.id)}" aria-pressed="${s.id === current}">
-          <span class="rail__season">${esc(s.season)}</span><span class="rail__meta">${esc(s.meta)}</span></button>`).join("");
+      rail.innerHTML = SEASONS.map(s => `<button class="rail__item" type="button" data-id="${esc(s.id)}" aria-pressed="${s.id === current}">${esc(s.season)}${s.upcoming ? "<small>Now</small>" : ""}</button>`).join("");
     };
     const drawSeason = () => {
       const s = SEASONS.find(x => x.id === current);
       if (s.upcoming) {
-        seasonBox.innerHTML = `<div class="season__top"><h3>${esc(s.season)} <span>· Cohort 08</span></h3></div>
-          <div class="season__soon gborder is-live"><span class="blob blob--tr" aria-hidden="true"></span>
-            <p>Cohort 08 is building right now. Photos from the bootcamp and the Product Expo land here after Dec 15.</p>
+        seasonBox.innerHTML = `<p class="season__meta"><b>${esc(s.title)}</b> · ${esc(s.date)}</p>
+          <div class="season__soon">
+            <p>Photos go up here after the expo.</p>
             <a class="cta" href="${esc(CONFIG.lumaUrl)}" target="_blank" rel="noopener">${arrow}<span>Register for the Expo</span></a></div>`;
         if (Date.now() >= new Date(CONFIG.eventEnd).getTime()) toApply();
         return;
       }
-      seasonBox.innerHTML = `<div class="season__top"><h3>${esc(s.season)} <span>· ${esc(s.title)}</span></h3><p class="season__meta">${esc(s.date)}</p></div>
+      seasonBox.innerHTML = `<p class="season__meta"><b>${esc(s.title)}</b> · ${esc(s.date)}</p>
         <div class="bento">${s.photos.slice(0, 5).map((id, i) => `<button type="button" data-i="${i}" aria-label="Open photo ${i + 1} of ${s.photos.length}"><img src="${photoUrl(id, true)}" alt="" loading="lazy" decoding="async"></button>`).join("")}</div>
         <button class="ghost" type="button" data-i="0">See all ${s.photos.length} photos</button>`;
     };
